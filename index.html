@@ -250,6 +250,62 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .shake{animation:shake .5s ease}
 
 /* =========================================================
+   🎬 스토리(애니메이션) 화면
+   ========================================================= */
+#scr-story{background:#1a1420}
+.cine{position:absolute;inset:0;overflow:hidden;cursor:pointer}
+.world{position:absolute;inset:0}
+.bg-layer{position:absolute;inset:0;animation:bgIn .6s ease both}
+.bg-layer svg,.front-layer svg{width:100%;height:100%;display:block}
+.front-layer{position:absolute;inset:0;z-index:5;pointer-events:none}
+.actor{position:absolute;transition-property:left,bottom,transform,height;transition-timing-function:ease-in-out;z-index:10}
+.actor .inner{height:100%;transform-origin:50% 100%}
+.actor .inner svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 8px 6px rgba(40,20,0,.28))}
+.actor .judge-wrap{height:100%}
+.actor .judge-wrap svg{max-height:none;max-width:none}
+.actor .judge-wrap .fx{display:none}
+.actor.sil .inner{filter:brightness(0) opacity(.82)}
+.actor.sil::after{content:"?";position:absolute;top:-4%;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:2px #000}
+.actor.floaty .inner{animation:floaty 2.2s ease-in-out infinite}
+.actor.walking .inner{animation:walk .3s ease-in-out infinite alternate}
+.actor.talking .inner{animation:bounce .22s ease-in-out infinite alternate}
+.actor.pop .inner{animation:popIn .45s cubic-bezier(.2,1.5,.4,1)}
+.actor.fx-jump .inner{animation:hop .45s ease-in-out 2}
+.actor.fx-shake .inner{animation:tremble .1s linear 7}
+.emote{position:absolute;left:50%;bottom:96%;font-size:42px;z-index:3;animation:emote 1.5s ease forwards;white-space:nowrap}
+.particle{position:absolute;z-index:12;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#E3F6FF 55%,#9ED3F0);opacity:0;animation:rise2 2s ease-out forwards}
+.spark{position:absolute;top:-40px;z-index:30;font-size:24px;animation:fall 2.4s ease-in forwards}
+.tint{position:absolute;inset:0;z-index:20;pointer-events:none;transition:background 1.4s ease}
+.vignette{position:absolute;inset:0;z-index:21;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(0,0,0,.32))}
+.lbox{position:absolute;top:0;left:0;right:0;height:56px;z-index:40;background:linear-gradient(rgba(20,14,30,.75),transparent)}
+.story-home{position:absolute;top:8px;left:10px;z-index:41;background:rgba(255,255,255,.85)}
+.story-skip{position:absolute;top:10px;right:66px;z-index:41;background:rgba(255,255,255,.9);border:3px solid var(--wood3);border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px}
+.title-card{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:20px}
+.title-card span{background:rgba(25,18,35,.72);color:#fff;font-weight:900;font-size:clamp(20px,6vw,28px);padding:14px 22px;border-radius:18px;border:3px solid #fff;text-align:center;animation:titleIn 1.7s ease forwards}
+.bubble.cap{position:absolute;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));margin:0;z-index:50;display:none}
+.bubble.cap.show{display:block;animation:popIn .3s ease}
+.bubble.cap.nar{background:rgba(25,18,35,.84);color:#fff;border-color:#fff;text-align:center}
+.bubble.cap.nar .name{display:none}
+.bubble.cap.nar .next{color:#ddd}
+svg .waves{animation:waveMove 5s linear infinite}
+svg .drift{animation:drift 9s ease-in-out infinite alternate}
+svg .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite}
+svg .rise{animation:bubbleUp 6s linear infinite}
+svg .rays{animation:raySway 6s ease-in-out infinite alternate}
+svg .blink{animation:blink 1s steps(2) infinite}
+@keyframes bgIn{from{opacity:.15}to{opacity:1}}
+@keyframes walk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+@keyframes emote{0%{transform:translate(-50%,12px) scale(.3);opacity:0}20%{transform:translate(-50%,0) scale(1.25);opacity:1}35%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-16px);opacity:0}}
+@keyframes rise2{0%{opacity:0;transform:translateY(0) scale(.5)}15%{opacity:.95}100%{opacity:0;transform:translateY(-120px) scale(1.1)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(380deg)}}
+@keyframes titleIn{0%{opacity:0;transform:scale(.8)}15%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(30px)}}
+@keyframes drift{from{transform:translateX(-8px)}to{transform:translateX(10px)}}
+@keyframes bubbleUp{from{transform:translateY(0)}to{transform:translateY(-420px)}}
+@keyframes raySway{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+
+/* =========================================================
    🏆 판결 · 다시 도전 화면
    ========================================================= */
 #scr-result,#scr-over{background:linear-gradient(180deg,#FFF3D6,var(--mint));overflow-y:auto}
@@ -376,6 +432,24 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
     <div class="evbar" id="evbar"></div>
   </section>
 
+  <!-- 🎬 스토리(애니메이션) 화면 -->
+  <section id="scr-story" class="screen">
+    <div class="cine" id="cine">
+      <div class="world" id="world">
+        <div id="bg-holder"></div>
+        <div id="actors"></div>
+        <div class="front-layer" id="front-layer"></div>
+      </div>
+      <div class="tint" id="tint"></div>
+      <div class="vignette"></div>
+      <div class="title-card" id="title-card"></div>
+      <div class="lbox"></div>
+      <button class="icon-btn story-home" id="btn-story-home" aria-label="타이틀로">🏠</button>
+      <button class="story-skip" id="btn-skip">건너뛰기 ⏭</button>
+      <div class="bubble cap" id="cap"><div class="name" id="cap-name"></div><div class="text" id="cap-text"></div><div class="next" id="cap-next">▼ 터치</div></div>
+    </div>
+  </section>
+
   <!-- ③ 판결 화면 -->
   <section id="scr-result" class="screen">
     <div class="res-wrap">
@@ -432,6 +506,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
      그림이 없으면 emoji 위에 SVG 얼굴을 자동으로 그려 줍니다 (faceTop 으로 높이 % 조절)
    - questions[].evidence : 그 질문을 하면 얻는 증거 id
    - testimony.lines[].answer : 거짓 진술에 내야 할 증거 id (여러 개면 배열)
+   - enter : 재판 날 법정에 들어올 때 하는 한마디
+   - story.prologue / story.epilogue : 사건 전·후 애니메이션 장면 (아래 “🎬 스토리 연출” 설명 참고)
    ===================================================================== */
 const CASES = [
   /* ---------------- 사건 1 ---------------- */
@@ -441,14 +517,78 @@ const CASES = [
     emoji: '🐢',
     bg: '🏖️🌊',
     intro: [
-      { f:'normal', t:'땅! 땅! 지금부터 지구 법정을 개정하겠다냥!', sfx:'gavel' },
-      '오늘 아침, 해변에서 코에 플라스틱 빨대가 꽂힌 바다거북이 발견됐다냥…',
-      '다행히 거북이는 구조됐지만, 범인은 아직 오리무중이다냥.',
+      { t:'땅! 땅! 지금부터 지구 법정을 개정하겠다냥!', sfx:'gavel' },
+      '하늘이의 신고로 열린 “바다거북 빨대 사건”이다냥.',
+      '거북이 코에 꽂힌 빨대… 그 컵을 해변에 두고 간 수상한 그림자는 누구였을까냥?',
       { f:'wag', t:'신입 변호사! 용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
     ],
+    /* 🎬 사건 이야기 (사건 발생 → 신고) / 판결 뒤 이야기 */
+    story: {
+      prologue: [
+        { bg:'beach', time:'day' },
+        { title:'🐢 사건 1 · 바다거북 빨대 사건' },
+        { nar:'어느 무더운 여름날 오후, 햇살 가득한 해변.' },
+        { add:'pack', id:'p', x:70, y:-2, s:.36, rot:-78 },
+        { add:'kim', id:'k', x:-20, y:0, s:.85, sil:true },
+        { move:'k', x:40, dur:1600 },
+        { say:'k', t:'캬~ 시원하다! 역시 여름엔 해변에서 마시는 음료가 최고지~' },
+        { add:'straw', id:'s', x:54, y:-2, s:.36, pop:true },
+        { say:'k', t:'다 마셨는데… 분리수거함까지 가기 귀찮네~ 잠깐 여기 두고 가지 뭐!' },
+        { move:'k', x:125, dur:1500 },
+        { remove:'k' },
+        { face:'s', f:'panic' },
+        { say:'s', f:'panic', t:'어, 어디 가?! 나 여기 두고 가면 안 된다고!!' },
+        { say:'p', f:'panic', t:'쉿… 저기 기둥 위에 CCTV가 있어요… 다 찍혔을 거예요…' },
+        { time:'sunset' },
+        { nar:'해가 지고, 밀물이 조용히 밀려왔어요.' },
+        { move:'s', x:46, y:16, rot:35, dur:2600, glide:true, float:true, async:true },
+        { say:'s', f:'panic', t:'으아아~ 떠내려간다아~! 누가 좀 잡아 줘!!' },
+        { bg:'sea', time:'day' },
+        { nar:'다음 날 아침, 바닷속.' },
+        { add:'turtle', id:'t', x:-25, y:10, s:.62, float:true },
+        { move:'t', x:36, dur:1800, glide:true },
+        { say:'t', t:'음~ 오늘은 맛있는 해파리를 냠냠 먹어 볼까~' },
+        { add:'straw', id:'s', x:72, y:22, s:.26, rot:60, float:true, pop:true },
+        { say:'t', t:'어? 저 반짝반짝 흐느적거리는 건 뭐지? 해파리인가?' },
+        { move:'t', x:62, dur:800, glide:true },
+        { remove:'s' },
+        { fx:'t', e:'shake' },
+        { emote:'t', e:'💥' },
+        { say:'t', f:'panic', t:'콜록콜록! 코, 코에 뭔가 꽂혔어!! 숨쉬기가 힘들어…' },
+        { bg:'beach', time:'morning' },
+        { nar:'아침 산책을 나온 어린이 하늘이가 모래사장에서 무언가를 발견했어요.' },
+        { add:'turtle', id:'t', x:68, y:-2, s:.42, f:'panic' },
+        { add:'kid', id:'h', x:-20, y:0, s:.72 },
+        { move:'h', x:34, dur:1300 },
+        { emote:'h', e:'❗' },
+        { say:'h', f:'panic', t:'앗! 거북이 코에 빨대가 꽂혀 있어! 얼마나 아플까…' },
+        { say:'h', f:'angry', t:'누가 바다에 쓰레기를 버린 거야?! 지구 법정에 신고해야겠어!' },
+        { emote:'h', e:'📞', wait:900 },
+        { say:'h', f:'normal', t:'여보세요, 지구 법정이죠? 해변에서 빨대가 꽂힌 바다거북을 발견했어요!' },
+        { bg:'court' },
+        { add:'judge', id:'j', x:50, y:12, s:.85, z:2 },
+        { say:'j', t:'신고 접수다냥! 바다거북을 다치게 한 범인을 반드시 찾아내겠다냥!', sfx:'gavel' }
+      ],
+      epilogue: [
+        { bg:'beach', time:'day' },
+        { title:'땅! 땅! 판결 그 후… 한 달 뒤' },
+        { add:'kim', id:'k', x:34, y:0, s:.8 },
+        { add:'straw', id:'s', x:58, y:-2, s:.32, f:'happy', pop:true },
+        { say:'k', f:'happy', t:'다 마신 컵은 분리수거함으로 쏙! 이제 이게 제 새 습관이에요~' },
+        { move:'s', x:84, y:6, dur:900, glide:true },
+        { remove:'s' },
+        { emote:'k', e:'♻️' },
+        { add:'kid', id:'h', x:72, y:0, s:.66 },
+        { say:'h', f:'happy', t:'와~ 해변이 반짝반짝해졌어요! 저도 해변 지킴이 할래요!' },
+        { add:'turtle', id:'t', x:46, y:17, s:.36, f:'happy', float:true, pop:true },
+        { say:'t', f:'happy', t:'고마워요! 이제 바다에서 마음껏 헤엄칠 수 있어요~' },
+        { confetti:true },
+        { nar:'작은 습관 하나가 바다 친구들을 지켜요. 🌊' }
+      ]
+    },
     suspects: [
       {
-        id:'straw', name:'플라스틱 빨대', emoji:'🥤', faceTop:46, tag:'억울함 MAX · 목소리 큼',
+        id:'straw', name:'플라스틱 빨대', emoji:'🥤', faceTop:46, tag:'억울함 MAX · 목소리 큼', enter:{ f:'angry', t:'나 억울하다고! 오늘 내 누명을 꼭 벗을 거야!' },
         greet:{ f:'angry', t:'왜! 또 나야?! 빨대만 보면 다들 나부터 의심하지!' },
         questions:[
           { q:'거북이 코에 꽂힌 거, 너 맞지?', lines:[
@@ -464,7 +604,7 @@ const CASES = [
         accuseWrong:'내가 범인이면 지구에 다리 달린 빨대가 있다는 거냐고!!'
       },
       {
-        id:'pack', name:'종이팩', emoji:'🧃', faceTop:44, speed:45, tag:'소심함 · 뭔가 숨기는 눈치',
+        id:'pack', name:'종이팩', emoji:'🧃', faceTop:44, speed:45, tag:'소심함 · 뭔가 숨기는 눈치', enter:{ f:'panic', t:'히익… 사람이 이렇게 많다니… 떨려요…' },
         greet:{ f:'panic', t:'히익…! 저, 저는 아무것도 못 봤어요… 아마도요…' },
         questions:[
           { q:'그날 해변에 있었어?', lines:[
@@ -481,7 +621,7 @@ const CASES = [
         accuseWrong:'저, 저는 그냥 지켜봤을 뿐이에요…! 흐엥…'
       },
       {
-        id:'kim', name:'피서객 김씨', emoji:'🏖️', tag:'능청스러움 · 말 돌리기 달인',
+        id:'kim', name:'피서객 김씨', emoji:'🏖️', tag:'능청스러움 · 말 돌리기 달인', enter:{ f:'happy', t:'안녕하세요~ 법정 구경은 처음이네요, 허허.' },
         greet:{ f:'happy', t:'아이고 변호사님~ 날씨 좋죠? 바다 좋죠? 저는 그냥 놀러 왔어요~' },
         questions:[
           { q:'그날 해변에서 뭐 했어요?', lines:[
@@ -543,13 +683,57 @@ const CASES = [
     bg: '🏞️🌳',
     intro: [
       { t:'땅! 땅! 두 번째 재판을 시작하겠다냥!', sfx:'gavel' },
-      '동네 강물이 하루아침에 초록색으로 변했다냥! 물고기들이 숨을 헐떡이고 있다냥…',
-      '냄새도 고약하다냥… 이 몸의 예민한 코가 괴롭다냥.',
+      '물고기의 신고로 열린 “초록 강물 사건”이다냥.',
+      '거품을 잔뜩 내던 그 그림자는 누구였을까냥? 강물은 왜 초록색이 됐을까냥?',
       { f:'wag', t:'용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
     ],
+    story: {
+      prologue: [
+        { bg:'river', time:'day', car:true },
+        { title:'🐟 사건 2 · 초록 강물 사건' },
+        { nar:'일요일 아침, 맑은 강이 흐르는 평화로운 동네.' },
+        { add:'fish', id:'f', x:66, y:4, s:.36, float:true },
+        { fx:'f', e:'jump' },
+        { say:'f', t:'뻐끔뻐끔~ 오늘도 물이 시원하고 맑다~' },
+        { add:'grass', id:'g', x:22, y:-6, s:.46 },
+        { say:'g', f:'happy', t:'햇볕 좋다~ 광합성하기 딱 좋은 날이야!' },
+        { add:'park', id:'k', x:-20, y:-4, s:.8, sil:true },
+        { move:'k', x:46, dur:800 },
+        { say:'k', t:'자자빨리빨리! 오늘도 강가에서 세차다! 세제 듬뿍듬뿍~!' },
+        { foam:'k' },
+        { say:'k', t:'거품이 많을수록 반짝반짝! 한 통 더! 또 한 통!' },
+        { foam:'k' },
+        { move:'k', x:125, dur:800 },
+        { remove:'k' },
+        { nar:'하얀 거품 물이 졸졸졸… 강으로 흘러 들어갔어요.' },
+        { bg:'river', green:true, keep:true, time:'sunset' },
+        { title:'며칠 뒤…' },
+        { say:'f', f:'panic', t:'뻐…끔… 물이 초록색이야… 숨이… 숨이 막혀…' },
+        { say:'g', f:'angry', t:'으악, 이 냄새! 다들 초록색이라고 나만 쳐다보잖아!' },
+        { fx:'f', e:'jump' },
+        { say:'f', f:'angry', t:'더는 못 참아! 지구 법정에 신고할 거예요! 뻐끔!' },
+        { emote:'f', e:'📞', wait:900 },
+        { bg:'court' },
+        { add:'judge', id:'j', x:50, y:12, s:.85, z:2 },
+        { say:'j', t:'물고기의 신고 접수다냥! 강물을 초록색으로 만든 범인을 찾아라냥!', sfx:'gavel' }
+      ],
+      epilogue: [
+        { bg:'river', time:'day' },
+        { title:'땅! 땅! 판결 그 후… 한 달 뒤' },
+        { add:'grass', id:'g', x:20, y:-6, s:.44 },
+        { add:'fish', id:'f', x:70, y:4, s:.36, f:'happy', float:true },
+        { add:'park', id:'k', x:46, y:-4, s:.78 },
+        { say:'k', f:'happy', t:'세차는이제세차장에서! 세제물이 강으로 안 가게! 습관 빨리빨리 바꿨어요!' },
+        { fx:'f', e:'jump' },
+        { say:'f', f:'happy', t:'뻐끔! 강물이 다시 맑아졌어요! 숨이 시원해요~' },
+        { say:'g', f:'happy', t:'이제 아무도 날 의심 안 하겠지? 히히!' },
+        { confetti:true },
+        { nar:'맑은 강은 우리 모두의 것이에요. 💧' }
+      ]
+    },
     suspects: [
       {
-        id:'grass', name:'강가의 풀', emoji:'🌿', faceTop:40, tag:'억울함 · 울보',
+        id:'grass', name:'강가의 풀', emoji:'🌿', faceTop:40, tag:'억울함 · 울보', enter:{ f:'angry', t:'초록색이라고 의심하지 마! 오늘 다 밝혀 줄 거야!' },
         greet:{ f:'angry', t:'초록색이라고 무조건 나야?! 나도 초록색이지만 강물을 물들인 적은 없어!' },
         questions:[
           { q:'강물을 초록색으로 만들었어?', lines:[
@@ -565,7 +749,7 @@ const CASES = [
         accuseWrong:'내가 범인이면 세상 모든 풀이 범인이게?! 억울해 엉엉!'
       },
       {
-        id:'soap', name:'세제통', emoji:'🧴', faceTop:55, tag:'뻔뻔함 · 자기 자랑',
+        id:'soap', name:'세제통', emoji:'🧴', faceTop:55, tag:'뻔뻔함 · 자기 자랑', enter:{ f:'happy', t:'후훗, 법정도 반짝반짝하게 만들어 줄까?' },
         greet:{ f:'happy', t:'후훗, 무엇이든 반짝반짝하게 만드는 세제통 님이시다!' },
         questions:[
           { q:'너 때문에 강물이 더러워진 거 아냐?', lines:[
@@ -581,7 +765,7 @@ const CASES = [
         accuseWrong:'나를 범인으로? 후훗, 통한테 손이 있어서 세차를 하겠어?'
       },
       {
-        id:'park', name:'세차하는 박씨', emoji:'🚗', speed:14, tag:'말이 엄청 빠름 · 급함',
+        id:'park', name:'세차하는 박씨', emoji:'🚗', speed:14, tag:'말이 엄청 빠름 · 급함', enter:{ f:'happy', t:'재판빨리빨리끝내주세요! 세차하러가야돼요!' },
         greet:{ f:'happy', t:'네네안녕하세요변호사님! 제가좀바빠서요! 빨리빨리물어보세요!' },
         questions:[
           { q:'여기서 뭐 하세요?', lines:[
@@ -642,13 +826,60 @@ const CASES = [
     bg: '🏠☀️',
     intro: [
       { t:'땅! 땅! 마지막 재판이다냥! …그런데 덥다냥…', sfx:'gavel' },
-      '한여름, 어느 집 전기요금이 평소의 3배나 나왔다냥!',
-      '집주인 이씨는 억울하다며 소송을 걸었다냥. 과연 범인은 누구냥?',
+      '집주인 이씨가 직접 신고한 “전기요금 폭탄 사건”이다냥.',
+      '아무도 없던 집에서 대체 누가 전기를 그렇게 먹었을까냥?',
       { f:'wag', t:'용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
     ],
+    story: {
+      prologue: [
+        { bg:'room', time:'day' },
+        { title:'⚡ 사건 3 · 여름 전기요금 폭탄 사건' },
+        { nar:'한여름, 푹푹 찌는 어느 아파트.' },
+        { add:'ac', id:'a', x:22, y:-2, s:.62 },
+        { add:'tap', id:'t', x:82, y:-6, s:.44 },
+        { add:'lee', id:'l', x:52, y:-4, s:.8 },
+        { say:'l', f:'happy', t:'신난다~ 일주일 동안 제주도 여행이다! 다녀올게, 우리 집~' },
+        { say:'a', f:'panic', t:'어? 주인님! 저 아직 18도로 켜져 있는데요?! 끄고 가셔야…' },
+        { move:'l', x:125, dur:1200 },
+        { remove:'l' },
+        { nar:'철컥. 문이 닫혔어요.' },
+        { bg:'room', time:'night', keep:true },
+        { nar:'아무도 없는 집. 밤에도, 낮에도…' },
+        { fx:'a', e:'shake' },
+        { say:'a', f:'panic', t:'헥헥… 일주일째 혼자 18도를 만들고 있어… 너무 힘들어…' },
+        { say:'t', f:'happy', t:'……후후. 나도 꽂혀 있는 플러그들한테 계속 전기를 나눠 주는 중이지…' },
+        { bg:'room', time:'day', keep:true },
+        { title:'일주일 뒤…' },
+        { add:'lee', id:'l', x:-20, y:-4, s:.8 },
+        { move:'l', x:52, dur:1300 },
+        { emote:'l', e:'🧾' },
+        { fx:'l', e:'jump' },
+        { say:'l', f:'panic', t:'저, 전기요금이 평소의 3배?!?! 집에 아무도 없었는데?!' },
+        { say:'l', f:'angry', t:'이건 분명 누군가의 잘못이야! 지구 법정에 신고하겠어!' },
+        { emote:'l', e:'📞', wait:900 },
+        { bg:'court' },
+        { add:'judge', id:'j', x:50, y:12, s:.85, z:2 },
+        { say:'j', t:'전기요금 폭탄 신고 접수다냥! 진짜 범인을 찾아라냥!', sfx:'gavel' }
+      ],
+      epilogue: [
+        { bg:'room', time:'day' },
+        { title:'땅! 땅! 판결 그 후… 다음 달' },
+        { add:'ac', id:'a', x:22, y:-2, s:.62 },
+        { add:'tap', id:'t', x:82, y:-6, s:.44 },
+        { add:'lee', id:'l', x:52, y:-4, s:.8 },
+        { say:'l', f:'happy', t:'외출 전엔 멀티탭 스위치 딸깍! 에어컨은 26도로!' },
+        { emote:'t', e:'💤' },
+        { say:'t', f:'happy', t:'후후… 오랜만에 푹 잘 수 있겠어…' },
+        { say:'a', f:'happy', t:'26도 최고! 나도 이제 좀 쉬면서 일한다~' },
+        { emote:'l', e:'🧾' },
+        { say:'l', f:'happy', t:'와! 전기요금이 절반으로 줄었어요! 지구도 지갑도 웃네요!' },
+        { confetti:true },
+        { nar:'플러그 하나, 1도의 차이가 지구를 시원하게 해요. ⚡' }
+      ]
+    },
     suspects: [
       {
-        id:'ac', name:'에어컨', emoji:'❄️', faceTop:38, tag:'더위 타는 투덜이',
+        id:'ac', name:'에어컨', emoji:'❄️', faceTop:38, tag:'더위 타는 투덜이', enter:{ f:'angry', t:'아 더워! 법정 에어컨은 몇 도야?!' },
         greet:{ f:'angry', t:'아 덥다 더워! 나도 덥다고! 쉬지도 못하고 24시간 일했다고!' },
         questions:[
           { q:'왜 그렇게 전기를 많이 먹었어?', lines:[
@@ -664,7 +895,7 @@ const CASES = [
         accuseWrong:'난 시키는 대로 했을 뿐이라고! 18도로 시킨 게 누군데!!'
       },
       {
-        id:'tap', name:'멀티탭', emoji:'🔌', faceTop:30, speed:55, tag:'조용히 웃음 · 미스터리',
+        id:'tap', name:'멀티탭', emoji:'🔌', faceTop:30, speed:55, tag:'조용히 웃음 · 미스터리', enter:{ f:'happy', t:'……후후. 재밌어지겠군.' },
         greet:{ f:'happy', t:'……후후후.' },
         questions:[
           { q:'왜 자꾸 웃고 있어?', lines:[
@@ -680,7 +911,7 @@ const CASES = [
         accuseWrong:'후후… 아니… 진짜 아니야… 내 스위치를 끄는 건 사람 손이라고…'
       },
       {
-        id:'lee', name:'집주인 이씨', emoji:'🏠', tag:'억울함 · 절약왕(이라고 주장)',
+        id:'lee', name:'집주인 이씨', emoji:'🏠', tag:'억울함 · 절약왕(이라고 주장)', enter:{ f:'angry', t:'판사님! 저는 피해자예요! 꼭 범인을 잡아 주세요!' },
         greet:{ f:'angry', t:'변호사님! 저 진짜 억울해요! 전기를 아껴 쓰는데 요금이 3배라니요!' },
         questions:[
           { q:'요즘 집에 자주 계세요?', evidence:'trip', lines:[
@@ -828,6 +1059,10 @@ const Sfx = {
   panic(){ this.tone(900, 0.12, 'square', 0.04, 0, 1300); this.tone(900, 0.12, 'square', 0.04, 0.14, 1300); },
   star(i){ this.tone(880 + i*220, 0.25, 'triangle', 0.15); this.tone(1760 + i*440, 0.2, 'sine', 0.05, 0.05); },
   win(){ [523, 659, 784, 1047, 784, 1047].forEach((f,i)=>this.tone(f, 0.2, 'triangle', 0.12, i*0.12)); },
+  whoosh(){ this.noise(0.35, 0.12, 1600); this.tone(260, 0.3, 'sine', 0.04, 0, 820); },
+  pop(){ this.tone(520, 0.09, 'sine', 0.12, 0, 980); },
+  ring(){ for(let i=0;i<4;i++){ this.tone(1320, 0.08, 'square', 0.04, i*0.17); this.tone(1050, 0.08, 'square', 0.04, i*0.17 + 0.085); } },
+  bubble(){ for(let i=0;i<6;i++) this.tone(500 + Math.random()*700, 0.07, 'sine', 0.06, i*0.08, 1300); },
   lose(){ [392, 349, 311, 262].forEach((f,i)=>this.tone(f, 0.35, 'triangle', 0.1, i*0.22)); }
 };
 
@@ -882,7 +1117,8 @@ const PAL = {
   green:['#E6FBD8','#8FD67A','#3F8C33'],   leaf:['#DDFCBD','#76D24C','#2A7F1E'],
   yellow:['#FFF8C9','#FFD45C','#C0900C'],  navy:['#97A3D6','#4C5794','#232A57'],
   gray:['#FAFAFC','#D7D8E0','#9A9CAD'],    glass:['#8A9BB8','#2D3548','#0C1018'],
-  bubble:['#FFFFFF','#EAF8FF','#A8DCF5']
+  bubble:['#FFFFFF','#EAF8FF','#A8DCF5'],
+  shell:['#D8F5B0','#6CBF4A','#2E7A26'],   tskin:['#EEFAD6','#B5E08A','#6FA845']
 };
 const INK = '#2B2236';
 const U = name => `url(#g-${name})`;
@@ -1036,6 +1272,31 @@ const ART = {
     `<rect x="86" y="172" width="28" height="24" rx="6" fill="${U('gray')}"/>` +
     shine(80, 70, 5, 26, 3, .7), '멀티탭')
 };
+
+
+/* 🎬 스토리에만 나오는 캐릭터들 */
+/* 🐢 바다거북 */
+ART.turtle = m => wrap(ground(74) +
+  `<ellipse cx="30" cy="176" rx="30" ry="13" fill="${U('tskin')}" transform="rotate(-28 30 176)"/><ellipse cx="170" cy="176" rx="30" ry="13" fill="${U('tskin')}" transform="rotate(28 170 176)"/>` +
+  `<ellipse cx="100" cy="118" rx="84" ry="68" fill="${U('shell')}"/>` +
+  `<g fill="none" stroke="#2E7A26" stroke-width="3" opacity=".45"><path d="M100 62 L124 76 L124 100 L100 112 L76 100 L76 76 Z"/><path d="M76 76 L50 66 M124 76 L150 66 M76 100 L44 110 M124 100 L156 110 M100 62 L100 50"/></g>` +
+  `<ellipse cx="100" cy="176" rx="74" ry="20" fill="${U('yellow')}"/>` +
+  `<circle cx="100" cy="146" r="44" fill="${U('tskin')}"/>` +
+  face(100, 148, .82, m) + shine(70, 82, 22, 10, -20, .4) + shine(82, 120, 10, 6, -20, .5), '바다거북');
+/* 🧒 신고자 하늘이 (어린이) */
+ART.kid = m => person({ shirt:'yellow',
+  deco:`<path d="M70 152 L76 216 M130 152 L124 216" stroke="#FF8FA8" stroke-width="9"/>`,
+  hair:`<path d="M36 104 C30 70 52 56 100 56 C148 56 170 70 164 104 C152 86 130 78 100 78 C70 78 48 86 36 104 Z" fill="${U('hairBlack')}"/>`,
+  acc:`<path d="M40 70 C44 16 156 16 160 70 Z" fill="${U('sky')}"/><ellipse cx="100" cy="70" rx="74" ry="13" fill="${U('sky')}"/><circle cx="128" cy="40" r="7" fill="#FFD45C"/>`
+}, m, '하늘이');
+/* 🐟 물고기 */
+ART.fish = m => wrap(
+  `<path d="M150 120 L196 82 L186 120 L196 158 Z" fill="${U('orange')}"/>` +
+  `<path d="M76 74 Q100 34 132 76 Z" fill="${U('orange')}"/>` +
+  `<ellipse cx="100" cy="122" rx="74" ry="56" fill="${U('orange')}"/>` +
+  `<path d="M132 76 Q148 122 132 168" stroke="#fff" stroke-width="11" fill="none" opacity=".85" stroke-linecap="round"/>` +
+  `<ellipse cx="118" cy="150" rx="16" ry="9" fill="${U('orange')}" transform="rotate(30 118 150)"/>` +
+  face(86, 118, .8, m) + shine(66, 92, 18, 8, -20, .5), '물고기');
 
 /* 🐱 냥판사 SVG — 상태(normal/wag/yawn)는 바깥 클래스로 바꿈 */
 function judgeSVG(){
@@ -1194,17 +1455,16 @@ function showSpeaker(s, f='normal'){
   }
 }
 /* 글자를 한 자씩 출력 (기다리지 않아도 됨) */
-function typeText(text, speed=30){
+function typeText(text, speed=30, el=$('#bubble-text'), portrait=$('#portrait')){
   clearInterval(D.timer);
-  const el = $('#bubble-text'), chars = Array.from(text);
-  const portrait = $('#portrait');
+  const chars = Array.from(text);
   el.textContent = ''; D.typing = true;
-  portrait.classList.add('talking');
+  if(portrait) portrait.classList.add('talking');
   return new Promise(res => {
     let i = 0;
     D.finish = () => {
       clearInterval(D.timer); el.textContent = text; D.typing = false; D.finish = null;
-      portrait.classList.remove('talking'); res();
+      if(portrait) portrait.classList.remove('talking'); res();
     };
     D.timer = setInterval(() => {
       i++; el.textContent = chars.slice(0, i).join('');
@@ -1214,9 +1474,9 @@ function typeText(text, speed=30){
   });
 }
 /* 화면을 누를 때까지 기다림 */
-function waitTap(){
-  $('#bubble-next').classList.add('show');
-  return new Promise(res => { D.waiter = () => { D.waiter = null; $('#bubble-next').classList.remove('show'); res(); }; });
+function waitTap(nextEl=$('#bubble-next')){
+  nextEl.classList.add('show');
+  return new Promise(res => { D.waiter = () => { D.waiter = null; nextEl.classList.remove('show'); res(); }; });
 }
 /* 화면 터치: 타자 중이면 전체 표시, 아니면 다음 대사 */
 function onDialogTap(e){
@@ -1324,7 +1584,10 @@ async function startCase(i){
   const c = C();
   $('#case-name').textContent = `사건 ${i+1} · ${c.emoji} ${c.title}`;
   $('#bg-emoji').textContent = c.bg || '';
-  renderHearts(); renderEvbar(); showScreen('scr-game');
+  renderHearts(); renderEvbar();
+  // 🎬 사건 이야기 애니메이션 (사건 발생 → 신고)
+  if(c.story && c.story.prologue){ if(!await runStory(c.story.prologue)) return; }
+  showScreen('scr-game');
   G.phase = 'intro'; setPhase('📜 사건 소개');
   const ok = await sayLines(c.intro, 'judge');
   if(ok) goHub();
@@ -1391,7 +1654,10 @@ function gainEvidence(id){
    ===================================================================== */
 async function startTrial(){
   const tok = G.tok; G.busy = true; setActions([]);
-  G.phase = 'trial';
+  // 🎬 용의자들이 법정에 입장하는 장면
+  if(!await runStory(enterSteps(C()))) return;
+  showScreen('scr-game');
+  G.busy = true; G.phase = 'trial';
   Sfx.gavel(); setTimeout(()=>Sfx.gavel(), 250); setTimeout(()=>Sfx.gavel(), 500);
   await bigFx('재판 개정!', 'blue');
   if(tok !== G.tok) return;
@@ -1476,7 +1742,10 @@ async function accuse(id){
     await bigFx('바로 당신!');
     if(tok !== G.tok) return;
     const ok = await sayLines(c.twist, 'me');
-    if(ok) showVerdict();
+    if(!ok) return;
+    // 🎬 판결 뒤 달라진 모습
+    if(c.story && c.story.epilogue){ if(!await runStory(c.story.epilogue)) return; }
+    showVerdict();
   }else{
     const S = sus(id);
     const ok = await sayLines([{ s:id, f:'angry', t:S.accuseWrong || '저, 저는 아니라고요!' }], id);
@@ -1536,6 +1805,290 @@ async function copyText(s){
 }
 
 /* =====================================================================
+   🎬 스토리 연출 (애니메이션 장면)
+   ---------------------------------------------------------------------
+   사건 데이터의 story.prologue / story.epilogue 에 “장면 단계”를 순서대로 적으면
+   아래 엔진이 배경·캐릭터 이동·대사·효과를 애니메이션으로 재생합니다.
+   한 단계에 쓸 수 있는 것:
+     { bg:'beach'|'sea'|'river'|'room'|'court', keep:true(캐릭터 유지), green:true(강물 초록), car:true }
+     { time:'day'|'morning'|'sunset'|'night' }      조명 바꾸기
+     { title:'한 달 뒤…' }                            가운데 큰 자막
+     { add:'kim', id:'k', x:50, y:0, s:.8, rot:0, f:'normal', sil:true(그림자), float:true, pop:true, z:2 }
+     { move:'k', x:80, y:0, rot:0, dur:1200, glide:true(걷지 않고 미끄러짐), async:true(안 기다림) }
+     { face:'k', f:'panic' }   { fx:'k', e:'jump'|'shake' }   { emote:'k', e:'❗' }
+     { foam:'k' } 거품   { confetti:true } 축하 반짝이   { remove:'k' }   { sfx:'gavel' }   { wait:800 }
+     { say:'k', f:'happy', t:'대사' }   { nar:'해설 자막' }
+   x 는 화면 가로 위치(%), y 는 땅에서 높이(%), s 는 크기입니다.
+   ===================================================================== */
+const ACTOR_NAMES = { judge:'🐱 냥판사', me:'🧑‍💼 나', kid:'🧒 하늘이', turtle:'🐢 바다거북', fish:'🐟 물고기' };
+const TINTS = { day:'transparent', morning:'rgba(255,225,150,.12)', sunset:'rgba(255,110,40,.24)', night:'rgba(15,25,80,.5)' };
+const Story = { actors:{}, skip:false, sleepers:new Set() };
+
+/* 건너뛰기 하면 바로 깨어나는 기다리기 */
+function sSleep(ms){
+  return new Promise(res => {
+    if(Story.skip) return res();
+    const w = () => { clearTimeout(t); Story.sleepers.delete(w); res(); };
+    const t = setTimeout(w, ms);
+    Story.sleepers.add(w);
+  });
+}
+function skipStory(){
+  if(Story.skip) return;
+  Story.skip = true;
+  [...Story.sleepers].forEach(w => w());
+  if(D.finish) D.finish();
+  if(D.waiter) D.waiter();
+}
+
+/* ---------- 🏞️ 3D 느낌 배경 (세로 화면용, 가운데 x 60~240 이 늘 보임) ---------- */
+let bgSeq = 0;
+const lg = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o,c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const rgd = (id, a, b, c) => `<radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+const SVG = inner => `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+const cloud = (x, y, s) => `<g class="drift" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="4" cy="10" rx="36" ry="11" fill="#DCEBF5"/><circle cx="-14" cy="0" r="14" fill="#fff"/><circle cx="6" cy="-7" r="18" fill="#fff"/><circle cx="25" cy="2" r="12" fill="#fff"/></g>`;
+const tree = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="0" width="8" height="26" rx="3" fill="#9A6A44"/><circle cx="0" cy="-8" r="20" fill="url(#${k}tr)"/></g>`;
+
+const BG = {
+  /* 🏖️ 해변: 파라솔, CCTV, 분리수거함 */
+  beach(){
+    const k = 'b' + (++bgSeq);
+    return { back: SVG(`<defs>${lg(k+'sky',[[0,'#6FC0F2'],[1,'#D6F1FF']])}${lg(k+'sea',[[0,'#8FDAF7'],[1,'#2E94D4']])}${lg(k+'sand',[[0,'#FFEABB'],[1,'#ECC07A']])}${rgd(k+'sun','#FFFBD6','#FFE066','#FFB800')}${rgd(k+'um','#FFD0DC','#FF7F9C','#C94968')}${rgd(k+'bin','#B8F0A8','#5DBB63','#2F7A2C')}</defs>
+      <rect width="300" height="232" fill="url(#${k}sky)"/>
+      <circle cx="205" cy="74" r="44" fill="#FFF3B0" opacity=".35"/><circle cx="205" cy="74" r="24" fill="url(#${k}sun)"/>
+      ${cloud(95, 58, .9)}${cloud(180, 128, .6)}
+      <rect y="196" width="300" height="90" fill="url(#${k}sea)"/>
+      <g class="waves">${[210,228,246,262].map((y,i) => `<path d="M-60 ${y} ${'q15 -6 30 0 '.repeat(14)}" stroke="#fff" stroke-width="2.5" fill="none" opacity="${.7-i*.12}"/>`).join('')}</g>
+      <path d="M0 268 Q75 254 150 266 T300 262 V400 H0 Z" fill="url(#${k}sand)"/>
+      <path d="M0 268 Q75 254 150 266 T300 262" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/>
+      <rect x="84" y="212" width="4" height="96" rx="2" fill="#B07A50"/><path d="M46 222 Q86 172 126 222 Z" fill="url(#${k}um)"/><path d="M73 222 Q86 180 86 177 Q86 180 99 222 Z" fill="#fff" opacity=".85"/>
+      <rect x="229" y="150" width="5" height="150" fill="#9A9CAD"/><rect x="212" y="144" width="26" height="14" rx="4" fill="#5B6178"/><circle cx="215" cy="151" r="3" fill="#FF4D5E" class="blink"/>
+      <g transform="translate(190 292)"><rect x="-3" y="-6" width="46" height="10" rx="4" fill="#2F7A2C"/><rect width="40" height="46" rx="6" fill="url(#${k}bin)"/><text x="20" y="32" font-size="20" text-anchor="middle" fill="#fff">♻</text></g>
+      <text x="112" y="366" font-size="14">🐚</text><text x="160" y="384" font-size="12">🐚</text>`) };
+  },
+  /* 🌊 바닷속 */
+  sea(){
+    const k = 's' + (++bgSeq);
+    return { back: SVG(`<defs>${lg(k+'w',[[0,'#62CFF5'],[.6,'#1F7FC0'],[1,'#0B4A80']])}${lg(k+'s',[[0,'#F2DFA8'],[1,'#C9A86A']])}${rgd(k+'rk','#C9CFDC','#8A93A6','#596178')}</defs>
+      <rect width="300" height="400" fill="url(#${k}w)"/>
+      <g opacity=".16" class="rays"><polygon points="90,0 116,0 74,330 34,330" fill="#fff"/><polygon points="150,0 170,0 162,330 122,330" fill="#fff"/><polygon points="206,0 230,0 246,330 198,330" fill="#fff"/></g>
+      <path d="M0 330 Q80 316 150 328 T300 324 V400 H0 Z" fill="url(#${k}s)"/>
+      ${[72,98,206,232].map((x,i) => `<path class="sway" style="animation-delay:-${i*.7}s" d="M${x} 342 C${x-12} 300 ${x+12} 280 ${x} 236 C${x+14} 280 ${x-6} 300 ${x+8} 342 Z" fill="${i%2 ? '#3FAF5A' : '#5DCB6E'}"/>`).join('')}
+      <ellipse cx="160" cy="344" rx="28" ry="15" fill="url(#${k}rk)"/><ellipse cx="128" cy="350" rx="16" ry="9" fill="url(#${k}rk)"/>
+      ${[[80,0],[150,1.5],[200,3],[120,4.5],[230,2]].map(([x,d]) => `<circle class="rise" cx="${x}" cy="380" r="4" fill="#fff" opacity=".55" style="animation-delay:-${d}s"/>`).join('')}`) };
+  },
+  /* 🏞️ 강가: green:true 면 녹조로 초록색, car:true 면 박씨의 차 */
+  river(o){
+    const k = 'r' + (++bgSeq);
+    const water = o.green ? [[0,'#B9DB4E'],[1,'#5B8A1A']] : [[0,'#86DAF7'],[1,'#2F8FD0']];
+    return { back: SVG(`<defs>${lg(k+'sky',[[0,'#78C7F2'],[1,'#DDF3FF']])}${lg(k+'wa',water)}${lg(k+'gr',[[0,'#A6E68A'],[1,'#58A845']])}${rgd(k+'tr','#C8F5A6','#6CC24A','#2F7F25')}${rgd(k+'car','#FFE1E9','#FF8FA8','#C94968')}</defs>
+      <rect width="300" height="260" fill="url(#${k}sky)"/>
+      ${cloud(110, 60, .8)}${cloud(200, 100, .55)}
+      <ellipse cx="90" cy="236" rx="120" ry="52" fill="#A9DF95"/><ellipse cx="236" cy="240" rx="120" ry="44" fill="#8FD07A"/>
+      ${tree(80,200,1,k)}${tree(112,206,.8,k)}${tree(214,204,1.1,k)}
+      <rect y="226" width="300" height="16" fill="#9ED783"/>
+      <path d="M0 236 Q150 224 300 238 V302 Q150 290 0 304 Z" fill="url(#${k}wa)"/>
+      <g class="waves" opacity=".55">${[252,270,286].map(y => `<path d="M-60 ${y} ${'q12 -4 24 0 '.repeat(18)}" stroke="#fff" stroke-width="2" fill="none"/>`).join('')}</g>
+      ${o.green ? [[90,262],[150,280],[205,258],[120,292]].map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="16" ry="5" fill="#6E9A1C" opacity=".7"/>`).join('') : ''}
+      <path d="M0 300 Q150 286 300 300 V400 H0 Z" fill="url(#${k}gr)"/>
+      <text x="74" y="352" font-size="12">🌼</text><text x="214" y="372" font-size="12">🌼</text>
+      ${o.car ? `<g transform="translate(176 296)"><rect x="0" y="14" width="60" height="22" rx="9" fill="url(#${k}car)"/><path d="M10 15 Q16 0 30 0 Q44 0 50 15 Z" fill="#FF9DB4"/><rect x="16" y="4" width="12" height="10" rx="2" fill="#CFEFFF"/><rect x="32" y="4" width="12" height="10" rx="2" fill="#CFEFFF"/><circle cx="14" cy="37" r="7" fill="#333"/><circle cx="46" cy="37" r="7" fill="#333"/></g>` : ''}`) };
+  },
+  /* 🏠 아파트 거실 (밤이면 창밖이 어두움) */
+  room(o){
+    const k = 'h' + (++bgSeq), night = o.time === 'night';
+    return { back: SVG(`<defs>${lg(k+'wall',[[0,'#FFF4E4'],[1,'#FFDDBE']])}${lg(k+'fl',[[0,'#D9A16C'],[1,'#A86A3D']])}${rgd(k+'pl','#C8F5A6','#6CC24A','#2F7F25')}</defs>
+      <rect width="300" height="292" fill="url(#${k}wall)"/>
+      <rect x="104" y="70" width="96" height="92" rx="6" fill="#fff"/><rect x="110" y="76" width="84" height="80" fill="${night ? '#1E2A5A' : '#9FDCFF'}"/>
+      ${night ? '<circle cx="174" cy="96" r="10" fill="#FFF3B0"/><circle cx="130" cy="92" r="1.5" fill="#fff"/><circle cx="150" cy="130" r="1.5" fill="#fff"/>' : '<circle cx="174" cy="98" r="12" fill="#FFD45C"/>'}
+      <path d="M152 76 V156 M110 116 H194" stroke="#fff" stroke-width="4"/>
+      <path d="M96 66 Q104 120 98 168 L112 168 Q106 120 112 66 Z" fill="#FFB3C1"/><path d="M208 66 Q200 120 206 168 L192 168 Q198 120 192 66 Z" fill="#FFB3C1"/>
+      <rect x="68" y="92" width="24" height="30" rx="3" fill="#fff"/><rect x="68" y="92" width="24" height="8" rx="3" fill="#FF5C6C"/><text x="80" y="117" font-size="9" text-anchor="middle" fill="#555">7월</text>
+      <circle cx="224" cy="96" r="13" fill="#fff" stroke="#C68B59" stroke-width="3"/><path d="M224 88 V96 L230 99" stroke="#555" stroke-width="2" fill="none"/>
+      <rect y="284" width="300" height="10" fill="#E8C49E"/>
+      <rect y="292" width="300" height="108" fill="url(#${k}fl)"/>
+      ${[0,1,2,3,4,5].map(i => `<path d="M0 ${312+i*16} H300" stroke="#8B5A3C" stroke-width="1" opacity=".3"/>`).join('')}
+      <ellipse cx="150" cy="340" rx="90" ry="20" fill="#FFE1E9" opacity=".7"/>
+      <rect x="62" y="262" width="22" height="26" rx="4" fill="#E9A06A"/><circle cx="73" cy="250" r="16" fill="url(#${k}pl)"/>
+      <rect x="198" y="256" width="42" height="34" rx="4" fill="#B97A4C"/><rect x="200" y="220" width="38" height="34" rx="4" fill="#2B3346"/><circle cx="234" cy="249" r="2" fill="#FF4D5E" class="blink"/>`) };
+  },
+  /* ⚖️ 법정 (판사석 책상은 캐릭터 앞에 그림) */
+  court(){
+    const k = 'c' + (++bgSeq);
+    const wood = `${lg(k+'wd',[[0,'#D99B62'],[1,'#94592F']])}`;
+    return {
+      back: SVG(`<defs>${lg(k+'wall',[[0,'#FFEFD2'],[1,'#F5D6A4']])}${wood}${lg(k+'fl',[[0,'#C98B57'],[1,'#7A4A2A']])}${lg(k+'pi',[[0,'#FFF6E6'],[1,'#E9CFA6']])}</defs>
+        <rect width="300" height="276" fill="url(#${k}wall)"/>
+        <rect x="64" y="40" width="20" height="236" fill="url(#${k}pi)"/><rect x="216" y="40" width="20" height="236" fill="url(#${k}pi)"/>
+        <circle cx="150" cy="78" r="30" fill="#fff" stroke="#C68B59" stroke-width="6"/><text x="150" y="90" font-size="30" text-anchor="middle">⚖️</text>
+        <rect y="196" width="300" height="80" fill="url(#${k}wd)" opacity=".55"/>
+        ${[0,1,2,3,4,5,6].map(i => `<rect x="${i*46}" y="196" width="2" height="80" fill="#7A4A2A" opacity=".3"/>`).join('')}
+        <rect y="272" width="300" height="128" fill="url(#${k}fl)"/>`),
+      front: SVG(`<defs>${wood}</defs><path d="M84 214 H216 V280 H84 Z" fill="url(#${k}wd)"/><rect x="78" y="206" width="144" height="12" rx="4" fill="#7A4A2A"/><circle cx="150" cy="246" r="13" fill="#FFD45C"/><text x="150" y="252" font-size="14" text-anchor="middle">🐾</text>`)
+    };
+  }
+};
+
+/* ---------- 🎭 배우(캐릭터) 다루기 ---------- */
+function actorName(a){
+  if(a.sil) return '❓ ???';
+  if(ACTOR_NAMES[a.type]) return ACTOR_NAMES[a.type];
+  const S = sus(a.type); return S ? `${S.emoji} ${S.name}` : a.type;
+}
+function actorArt(type, f){
+  if(type === 'judge') return judgeHTML(f === 'happy' ? 'wag' : f);
+  if(ART[type]) return ART[type](f);
+  const S = sus(type); return `<div class="em" style="font-size:90px;line-height:1">${S ? S.emoji : '❔'}</div>`;
+}
+function placeActor(a){
+  const el = a.el;
+  el.style.left = a.x + '%';
+  el.style.bottom = (30 + a.y) + '%';
+  el.style.height = (a.s * 40) + '%';
+  el.style.transform = `translateX(-50%) rotate(${a.rot}deg)`;
+  el.style.zIndex = a.z ?? 10;
+}
+function addActor(st){
+  const id = st.id || st.add;
+  if(Story.actors[id]) Story.actors[id].el.remove();
+  const a = { id, type:st.add, x:st.x ?? 50, y:st.y ?? 0, s:st.s ?? .8, rot:st.rot || 0, z:st.z, sil:!!st.sil, f:st.f || 'normal' };
+  const el = document.createElement('div');
+  el.className = 'actor' + (a.sil ? ' sil' : '') + (st.float ? ' floaty' : '') + (st.pop ? ' pop' : '');
+  el.style.transitionDuration = '0ms';
+  el.innerHTML = `<div class="inner">${actorArt(a.type, a.f)}</div>`;
+  a.el = el; placeActor(a);
+  $('#actors').appendChild(el);
+  Story.actors[id] = a;
+  if(st.pop) Sfx.pop();
+}
+function setFace(a, f){ a.f = f; a.el.querySelector('.inner').innerHTML = actorArt(a.type, f); }
+async function moveActor(a, st){
+  const dur = st.dur || 1200;
+  a.el.style.transitionDuration = dur + 'ms';
+  if(!st.glide) a.el.classList.add('walking');
+  if(st.float) a.el.classList.add('floaty');
+  ['x','y','rot','s'].forEach(p => { if(st[p] !== undefined) a[p] = st[p]; });
+  void a.el.offsetWidth;
+  placeActor(a);
+  if(st.async){ setTimeout(() => a.el.classList.remove('walking'), dur); return; }
+  await sSleep(dur);
+  a.el.classList.remove('walking');
+}
+function emote(a, e){
+  const d = document.createElement('div');
+  d.className = 'emote'; d.textContent = e;
+  a.el.appendChild(d); setTimeout(() => d.remove(), 1500);
+  if(e === '📞') Sfx.ring(); else Sfx.pop();
+}
+/* 거품 · 축하 반짝이 */
+function foam(a){
+  const w = $('#world'), wr = w.getBoundingClientRect(), r = a.el.getBoundingClientRect();
+  for(let i=0;i<16;i++){
+    const p = document.createElement('div'), sz = 6 + Math.random()*16;
+    p.className = 'particle';
+    p.style.cssText = `width:${sz}px;height:${sz}px;left:${r.left - wr.left + r.width*(Math.random()*1.1 - .05)}px;top:${r.top - wr.top + r.height*(.35 + Math.random()*.55)}px;animation-delay:${Math.random()*.9}s`;
+    w.appendChild(p); setTimeout(() => p.remove(), 3000);
+  }
+  Sfx.bubble();
+}
+function confetti(){
+  const w = $('#world');
+  for(let i=0;i<26;i++){
+    const p = document.createElement('div');
+    p.className = 'spark'; p.textContent = pick(['✨','🌱','💖','⭐','🌈']);
+    p.style.left = Math.random()*100 + '%';
+    p.style.animationDelay = Math.random()*1.2 + 's';
+    p.style.animationDuration = (1.8 + Math.random()*1.4) + 's';
+    w.appendChild(p); setTimeout(() => p.remove(), 4200);
+  }
+  Sfx.win();
+}
+
+/* ---------- 🎞️ 장면 재생 ---------- */
+function setBg(name, st){
+  const r = BG[name](st), holder = $('#bg-holder');
+  const layer = document.createElement('div');
+  layer.className = 'bg-layer'; layer.innerHTML = r.back;
+  holder.appendChild(layer);
+  [...holder.children].slice(0, -1).forEach(old => setTimeout(() => old.remove(), 650));
+  $('#front-layer').innerHTML = r.front || '';
+  if(!st.keep){ Object.values(Story.actors).forEach(a => a.el.remove()); Story.actors = {}; }
+}
+async function titleCard(t){
+  const tc = $('#title-card');
+  tc.innerHTML = `<span>${t}</span>`; Sfx.whoosh();
+  await sSleep(1700); tc.innerHTML = '';
+}
+async function storySay(st){
+  const cap = $('#cap'), name = $('#cap-name');
+  cap.classList.add('show');
+  let talk = null, speed = 34;
+  if(st.nar){ cap.classList.add('nar'); name.textContent = ''; }
+  else{
+    cap.classList.remove('nar');
+    const a = Story.actors[st.say];
+    if(a){ if(st.f) setFace(a, st.f); name.textContent = actorName(a); talk = a.el; speed = speedOf(a.type); }
+    else name.textContent = ACTOR_NAMES[st.say] || st.say;
+  }
+  if(st.sfx === 'gavel') setTimeout(() => Sfx.gavel(), 230);
+  await typeText(st.nar || st.t, speed, $('#cap-text'), talk);
+  if(Story.skip) return;
+  await waitTap($('#cap-next'));
+}
+async function storyStep(st){
+  const A = id => Story.actors[id];
+  if(st.bg){ setBg(st.bg, st); Sfx.whoosh(); }
+  if(st.time) $('#tint').style.background = TINTS[st.time] || 'transparent';
+  if(st.bg || st.time) await sSleep(st.bg ? 450 : 700);
+  if(st.title) await titleCard(st.title);
+  if(st.add) addActor(st);
+  if(st.remove && A(st.remove)){ A(st.remove).el.remove(); delete Story.actors[st.remove]; }
+  if(st.face && A(st.face)) setFace(A(st.face), st.f);
+  if(st.move && A(st.move)) await moveActor(A(st.move), st);
+  if(st.fx && A(st.fx)){
+    const el = A(st.fx).el; el.classList.remove('fx-' + st.e); void el.offsetWidth; el.classList.add('fx-' + st.e);
+    if(st.e === 'jump') Sfx.happy(); else Sfx.panic();
+    await sSleep(700);
+  }
+  if(st.emote && A(st.emote)){ emote(A(st.emote), st.e); await sSleep(st.wait || 700); }
+  if(st.foam && A(st.foam)){ foam(A(st.foam)); await sSleep(600); }
+  if(st.confetti) confetti();
+  if(st.sfx && Sfx[st.sfx]) Sfx[st.sfx]();
+  if(st.say || st.nar) await storySay(st);
+  else if(st.wait && !st.emote) await sSleep(st.wait);
+}
+/* 장면 목록 재생. 중간에 타이틀로 나가면 false */
+async function runStory(steps){
+  const tok = G.tok;
+  Story.skip = false; Story.sleepers.clear(); G.busy = true; G.phase = 'story';
+  $('#bg-holder').innerHTML = ''; $('#front-layer').innerHTML = ''; $('#actors').innerHTML = ''; Story.actors = {};
+  $('#tint').style.background = 'transparent'; $('#cap').className = 'bubble cap'; $('#title-card').innerHTML = '';
+  showScreen('scr-story');
+  for(const st of steps){
+    if(tok !== G.tok) return false;
+    if(Story.skip) break;
+    await storyStep(st);
+  }
+  if(tok !== G.tok) return false;
+  clearInterval(D.timer); D.typing = false; D.finish = null; D.waiter = null;
+  G.busy = false;
+  return true;
+}
+/* 재판 개정 장면: 용의자들이 법정에 한 명씩 입장 (사건 데이터의 enter 대사 사용) */
+function enterSteps(c){
+  const xs = [20, 50, 80];
+  const st = [{ bg:'court' }, { add:'judge', id:'j', x:50, y:13, s:.62, z:2 },
+    { nar:'재판 날 아침. 용의자들이 하나둘 법정에 들어섭니다.' }];
+  c.suspects.forEach((S, i) => {
+    st.push({ add:S.id, x:i === 2 ? 125 : -25, y:-4, s:.5 });
+    st.push({ move:S.id, x:xs[i], dur:1100 });
+    if(S.enter) st.push({ say:S.id, f:S.enter.f, t:S.enter.t });
+  });
+  st.push({ say:'j', f:'wag', t:'모두 모였다냥! 지금부터 재판을 시작하겠다냥!', sfx:'gavel' });
+  return st;
+}
+
+/* =====================================================================
    🚀 시작 · 이벤트 연결
    ===================================================================== */
 function updateSoundBtn(){ $('#btn-sound').textContent = Sfx.on ? '🔊' : '🔇'; }
@@ -1579,6 +2132,10 @@ function init(){
 
   // 법정
   $('#dlg-zone').addEventListener('click', onDialogTap);
+  // 스토리 화면: 누르면 대사 넘기기, 건너뛰기, 타이틀로
+  $('#cine').addEventListener('click', onDialogTap);
+  $('#btn-skip').addEventListener('click', e => { e.stopPropagation(); Sfx.click(); skipStory(); });
+  $('#btn-story-home').addEventListener('click', e => { e.stopPropagation(); Sfx.click(); skipStory(); goTitle(); });
   $('#btn-home').addEventListener('click', e => { e.stopPropagation(); Sfx.click(); goTitle(); });
 
   // 결과 화면
@@ -1592,7 +2149,7 @@ function init(){
   // PC 키보드: 스페이스/엔터 = 다음, 좌우 화살표 = 진술 넘기기
   document.addEventListener('keydown', e => {
     if($('#modal').classList.contains('show')){ if(e.key === 'Escape') closeModal(); return; }
-    if(!$('#scr-game').classList.contains('active')) return;
+    if(!$('#scr-game').classList.contains('active') && !$('#scr-story').classList.contains('active')) return;
     if(e.key === ' ' || e.key === 'Enter'){ if(D.typing || D.waiter){ e.preventDefault(); onDialogTap(null); } }
     if(G.phase === 'trial' && !G.busy){
       if(e.key === 'ArrowLeft') moveTestimony(-1);
