@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#BFE6FF">
+<title>지구 법정: 범인은 누구냥?</title>
+<style>
+/* =========================================================
+   🎨 기본 색상 · 공통 스타일
+   ========================================================= */
+:root{
+  --sky:#BFE6FF; --sky2:#E6F6FF;
+  --mint:#D6F3C9; --mint2:#9ED98A;
+  --cream:#FFF8E8;
+  --wood:#D79B63; --wood2:#A86A3D; --wood3:#7A4A2A;
+  --ink:#4A3426;
+  --pink:#FF8FA8; --red:#FF5C6C; --yellow:#FFD45C; --blue:#6EC6FF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;
+  background:linear-gradient(160deg,#BFE6FF,#E8F8DD 60%,#FFF3D6);
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  color:var(--ink);}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;overflow:hidden;
+  background:var(--cream);box-shadow:0 0 40px rgba(0,0,0,.12);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex;animation:fadeIn .35s ease}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+/* 큼직한 버튼 */
+.btn{display:block;width:100%;padding:14px 16px;font-size:18px;font-weight:800;border-radius:18px;
+  background:#fff;border:3px solid var(--wood3);box-shadow:0 5px 0 var(--wood3);
+  transition:transform .08s,box-shadow .08s;line-height:1.3}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--wood3)}
+.btn.primary{background:var(--yellow)}
+.btn.green{background:var(--mint2)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.small{padding:10px 12px;font-size:16px;border-radius:14px}
+.btn:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
+.btn.glow:not(:disabled){animation:pulse 1.1s ease-in-out infinite}
+
+/* 소리 버튼 (항상 오른쪽 위) */
+#btn-sound{position:absolute;top:8px;right:10px;z-index:60;width:46px;height:40px;border-radius:12px;
+  background:#fff;border:3px solid var(--wood3);font-size:20px;box-shadow:0 3px 0 var(--wood3)}
+
+/* =========================================================
+   🏠 타이틀 화면
+   ========================================================= */
+#scr-title{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 45%,var(--mint) 100%);overflow-y:auto}
+.clouds span{position:absolute;font-size:48px;opacity:.9;animation:cloud 18s linear infinite}
+.clouds span:nth-child(1){top:8%;left:-20%}
+.clouds span:nth-child(2){top:22%;left:-30%;font-size:34px;animation-duration:24s;animation-delay:-8s}
+.clouds span:nth-child(3){top:4%;left:-25%;font-size:28px;animation-duration:30s;animation-delay:-15s}
+.title-wrap{position:relative;z-index:2;padding:52px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;flex:1}
+.logo{text-align:center}
+.logo-sub{display:inline-block;background:#fff;border:3px solid var(--wood3);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
+.logo h1{margin:8px 0 4px;font-size:clamp(46px,14vw,64px);font-weight:900;letter-spacing:2px;color:#fff;
+  -webkit-text-stroke:3px var(--wood3);text-shadow:0 6px 0 var(--wood3);transform:rotate(-2deg)}
+.logo-badge{display:inline-block;background:var(--pink);color:#fff;font-weight:900;font-size:22px;padding:6px 18px;border-radius:16px;
+  border:3px solid var(--wood3);transform:rotate(2deg);box-shadow:0 4px 0 var(--wood3)}
+.title-stage{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%}
+.t-side{height:92px;animation:floaty 3s ease-in-out infinite}
+.t-side:last-child{animation-delay:-1.5s}
+.t-side svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 5px 4px rgba(90,58,26,.25))}
+.title-judge{position:relative;width:170px;height:160px;cursor:pointer;animation:floaty 3s ease-in-out infinite;animation-delay:-.7s}
+.title-judge .judge-wrap{height:100%;justify-content:center}
+.title-judge .say{position:absolute;right:-24px;top:-8px;z-index:2;background:#fff;border:3px solid var(--wood3);border-radius:14px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.howto{width:100%;background:#fff;border:3px solid var(--wood3);border-radius:18px;padding:12px 12px 12px;box-shadow:0 4px 0 var(--wood3)}
+.howto-title{font-weight:900;font-size:18px;margin-bottom:8px;text-align:center}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.45;word-break:keep-all}
+.steps .st-ic{font-size:22px;flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;box-shadow:0 2px 0 #E5D2BF}
+.steps b{color:var(--wood2);margin-right:4px}
+.steps em{font-style:normal;color:#E0485F;font-weight:900}
+.link-btn{display:block;margin:10px auto 0;font-weight:900;font-size:15px;color:#fff;background:var(--blue);border-radius:999px;padding:9px 18px;box-shadow:0 3px 0 #3B86D9}
+.link-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3B86D9}
+.section-title{width:100%;font-weight:900;font-size:16px;margin:4px 0 -2px}
+.case-list{width:100%;display:flex;flex-direction:column;gap:10px}
+.case-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:16px;background:#fff;border:3px solid var(--wood3);box-shadow:0 4px 0 var(--wood3);text-align:left}
+.case-item:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood3)}
+.case-item .ci-em{font-size:34px;width:46px;text-align:center}
+.case-item .ci-txt{flex:1;font-size:15px;line-height:1.3}
+.case-item .ci-txt b{display:block;font-size:13px;color:var(--wood2)}
+.case-item .ci-stars{font-size:20px;color:#FFB800;letter-spacing:-1px;text-align:right;white-space:nowrap}
+.case-item .ci-stars .off{color:#ddd}
+.case-item .new{display:block;font-size:11px;color:#fff;background:var(--red);border-radius:8px;padding:1px 6px;text-align:center;margin-top:2px}
+.total{font-weight:800;font-size:15px;background:rgba(255,255,255,.7);border-radius:12px;padding:6px 14px;text-align:center}
+.credit{position:relative;z-index:2;text-align:center;font-size:11px;color:#6b8a6b;padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
+
+/* =========================================================
+   ⚖️ 게임(법정) 화면
+   ========================================================= */
+.topbar{height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:8px 64px 8px 10px;
+  background:var(--wood2);color:#fff;border-bottom:4px solid var(--wood3)}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);font-size:20px;flex:none}
+.case-name{flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hearts{font-size:20px;flex:none;white-space:nowrap}
+.hearts span{display:inline-block}
+.hearts .broke{animation:heartBreak .8s ease forwards}
+
+#dlg-zone{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage{position:relative;flex:1;min-height:150px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 30%,rgba(255,255,255,.7),transparent 60%),
+    linear-gradient(to bottom,#FFEBC7 0 60%,transparent 60%),
+    repeating-linear-gradient(90deg,#DDA672 0 44px,#D09760 44px 47px);
+  display:flex;align-items:flex-end;justify-content:center}
+.stage .bg-emoji{position:absolute;top:44px;left:10px;font-size:40px;opacity:.35;letter-spacing:4px}
+.stage .scale{position:absolute;top:44px;right:12px;font-size:34px;opacity:.35}
+.phase-label{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;
+  background:#fff;border:3px solid var(--wood3);border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bench{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;
+  background:linear-gradient(#C07E4B,#94592F);border-top:6px solid var(--wood3)}
+.bench::after{content:"";position:absolute;left:50%;top:6px;width:60px;height:20px;transform:translateX(-50%);background:#E8B07A;border-radius:6px;opacity:.6}
+.portrait{position:relative;z-index:2;height:calc(100% - 44px);max-height:230px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:22px}
+
+/* 냥판사 */
+.judge-wrap{position:relative;height:100%;display:flex;align-items:flex-end}
+.judge-wrap svg{height:100%;max-height:220px;width:auto;max-width:62vw;overflow:visible}
+.judge .tail{transform-origin:160px 178px;transform-box:view-box;animation:sway 2.4s ease-in-out infinite}
+.j-wag .judge .tail{animation:wag .16s ease-in-out infinite alternate}
+.judge .e-happy,.judge .e-closed,.judge .m-yawn{display:none}
+.j-wag .judge .e-open{display:none}.j-wag .judge .e-happy{display:inline}
+.j-yawn .judge .e-open{display:none}.j-yawn .judge .e-closed{display:inline}
+.j-yawn .judge .m-normal{display:none}.j-yawn .judge .m-yawn{display:inline}
+.j-yawn svg{animation:yawn 1.4s ease-in-out}
+.j-wag svg{animation:hop .5s ease-in-out 2}
+.judge-wrap .fx{position:absolute;top:0;right:-14px;font-size:20px;font-weight:900;color:var(--wood3);background:#fff;border-radius:12px;padding:2px 8px;border:2px solid var(--wood3);animation:floatUp 1.6s ease forwards}
+.judge-wrap .fx:empty{display:none}
+
+/* 용의자 · 변호사 */
+.sus{position:relative;height:100%;aspect-ratio:1;max-width:70vw;display:flex;align-items:flex-end;justify-content:center}
+.sus .bod{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.sus .em{font-size:clamp(72px,22vh,150px);line-height:1}
+.sus.has-art{aspect-ratio:auto}
+.sus.has-art .bod{width:auto}
+.art{height:100%;width:auto;overflow:visible}
+.sus .art,.judge-wrap svg{filter:drop-shadow(0 7px 6px rgba(90,58,26,.28))}
+.sus .face{position:absolute;left:50%;width:48%;transform:translateX(-50%);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+.sus .fx{position:absolute;top:4%;right:4%;font-size:clamp(30px,7vh,46px);animation:popIn .35s ease}
+.sus .fx:empty{display:none}
+.sus .prop{position:absolute;bottom:8%;left:2%;font-size:clamp(28px,6vh,44px);transform:rotate(-12deg)}
+.sus .badge{position:absolute;bottom:6%;right:0;background:var(--mint2);color:#fff;font-weight:900;font-size:13px;border-radius:10px;padding:2px 8px;border:2px solid #fff}
+.sus.m-panic .bod{animation:tremble .12s linear infinite}
+.sus.m-angry .bod{filter:drop-shadow(0 0 12px rgba(255,60,60,.55))}
+.sus.m-happy .bod{animation:hop .45s ease-in-out 2}
+.talking .bod,.talking .judge-wrap svg{animation:bounce .22s ease-in-out infinite alternate !important}
+
+/* 말풍선 */
+.bubble{position:relative;flex:none;margin:-6px 10px 0;min-height:104px;background:#fff;border:4px solid var(--wood3);border-radius:22px;
+  padding:22px 16px 14px;font-size:17px;line-height:1.55;font-weight:700;z-index:5;box-shadow:0 4px 0 rgba(122,74,42,.3)}
+.bubble .name{position:absolute;top:-16px;left:14px;background:var(--wood2);color:#fff;font-size:14px;font-weight:900;padding:3px 12px;border-radius:12px;border:3px solid var(--wood3);max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bubble .name.judge{background:#F0A050}
+.bubble .name.me{background:#5DBB63}
+.bubble .name.nar{background:#7C8CD9}
+.bubble .text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.bubble .next{position:absolute;right:14px;bottom:6px;font-size:13px;color:var(--wood2);opacity:0}
+.bubble .next.show{opacity:1;animation:nudge .6s ease-in-out infinite alternate}
+
+/* 행동 버튼 영역 */
+.actions{flex:none;padding:12px 12px 10px;display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow-y:auto}
+.actions:empty{padding:4px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{position:relative;background:#fff;border:3px solid var(--wood3);border-radius:16px;box-shadow:0 4px 0 var(--wood3);padding:8px 4px 8px;text-align:center}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood3)}
+.card .c-art{height:66px;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.card .c-art svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 4px 3px rgba(90,58,26,.25))}
+.card .c-art .em{font-size:44px;line-height:1}
+.card .c-art .face{position:absolute;left:50%;width:44px;transform:translateX(-50%)}
+.card .c-name{font-size:13px;font-weight:900;margin-top:2px;word-break:keep-all}
+.card .c-tag{font-size:11px;color:var(--wood2);margin-top:2px}
+.card .c-chk{position:absolute;top:-8px;right:-6px;background:var(--mint2);color:#fff;font-size:12px;border-radius:10px;padding:1px 6px;border:2px solid #fff}
+.card.accuse{background:#FFF0F3}
+.card.accuse .c-tag{color:var(--red);font-weight:900;font-size:13px}
+.qbtn{text-align:left;font-size:16px}
+.qbtn.asked{background:#F3F0EA}
+.tnav{display:grid;grid-template-columns:64px 1fr 64px;gap:8px}
+.tnav .btn{padding:14px 6px}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#E5D2BF}
+.dots i.on{background:var(--wood2);transform:scale(1.25)}
+.hint-txt{text-align:center;font-size:13px;color:var(--wood2);font-weight:700}
+
+/* 증거함 */
+.evbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--wood2);border-top:4px solid var(--wood3)}
+.evbar .lbl{color:#fff;font-weight:900;font-size:13px;writing-mode:horizontal-tb;width:44px;text-align:center;line-height:1.2}
+.slot{position:relative;flex:1;height:58px;border-radius:12px;background:rgba(255,255,255,.25);border:3px dashed rgba(255,255,255,.6);
+  color:#fff;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible}
+.slot.full{background:#FFF8E8;border:3px solid var(--wood3);color:var(--ink)}
+.slot .s-em{font-size:24px;line-height:1}
+.slot .s-nm{font-size:10px;font-weight:800;margin-top:2px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.slot.new{animation:sparkle 1.3s ease}
+.slot.new::after{content:"✨";position:absolute;top:-14px;right:-6px;font-size:22px;animation:floatUp 1.3s ease forwards}
+
+/* =========================================================
+   🪟 모달 · 효과 · 토스트
+   ========================================================= */
+#modal{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(60,40,20,.55);padding:20px}
+#modal.show{display:flex;animation:fadeIn .2s}
+.modal-card{position:relative;width:100%;max-width:380px;max-height:90%;overflow-y:auto;background:var(--cream);border:4px solid var(--wood3);border-radius:24px;padding:20px 16px 16px;text-align:center;animation:popIn .35s cubic-bezier(.2,1.5,.4,1)}
+.modal-card h3{margin:0 0 10px;font-size:22px}
+.get-rays{position:absolute;left:50%;top:92px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,212,92,.55) 0 12deg,transparent 12deg 24deg);animation:spin 6s linear infinite;pointer-events:none;
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.get-em{position:relative;font-size:84px;line-height:1.1;margin:6px 0;animation:wiggle 1s ease-in-out infinite}
+.get-name{position:relative;font-size:20px;font-weight:900;margin-bottom:6px}
+.modal-card p{position:relative;font-size:15px;line-height:1.5;margin:0 0 14px;word-break:keep-all}
+.pick{display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:10px}
+.pick .p-em{font-size:34px}
+.pick small{display:block;font-size:12px;font-weight:600;color:#7a6552;margin-top:2px;word-break:keep-all}
+
+.guide{position:relative;text-align:center}
+.g-skip{position:absolute;top:-8px;right:-4px;font-size:13px;color:var(--wood2);font-weight:900;padding:6px}
+.g-step{font-size:12px;font-weight:900;color:#fff;background:var(--wood2);display:inline-block;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.g-demo{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:118px;margin:4px 0 10px}
+.g-art{height:100%;display:flex;align-items:flex-end}
+.g-art svg{height:100%;width:auto;overflow:visible;filter:drop-shadow(0 5px 4px rgba(90,58,26,.25))}
+.g-art .judge-wrap .fx{display:none}
+.g-big{font-size:34px;align-self:center;font-weight:900}
+.g-body{font-size:15.5px;line-height:1.65;text-align:left;background:#fff;border-radius:14px;padding:12px 14px;border:2px dashed #E5D2BF;word-break:keep-all}
+.g-body em{font-style:normal;color:#E0485F;font-weight:900}
+.g-nav{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:12px}
+.mock{display:flex;flex-direction:column;gap:10px;align-self:center;width:100%}
+.mock-bubble{background:#fff;border:3px solid var(--wood3);border-radius:14px;padding:8px 10px;font-weight:800;font-size:14px}
+.mock-row{display:flex;gap:6px;justify-content:center;align-items:center}
+.mock-btn{background:#fff;border:2px solid var(--wood3);border-radius:10px;padding:5px 10px;font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--wood3)}
+.mock-btn.red{background:var(--red);color:#fff}
+.mock-stamp{align-self:center;font-size:28px;font-weight:900;color:#fff;background:var(--red);border:4px solid #fff;border-radius:16px;padding:4px 16px;transform:rotate(-6deg);box-shadow:0 5px 0 rgba(122,74,42,.4)}
+#fx-big{position:absolute;inset:0;z-index:80;display:none;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+#fx-big.show{display:flex}
+#fx-big .flash{position:absolute;inset:0;background:#fff;animation:flash .45s ease forwards}
+#fx-big .burst{position:absolute;width:170%;aspect-ratio:1;border-radius:50%;
+  background:repeating-conic-gradient(#FFD45C 0 9deg,#FF9A5C 9deg 18deg);animation:burst 1.2s ease-out forwards;
+  -webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
+#fx-big.blue .burst{background:repeating-conic-gradient(#BFE6FF 0 9deg,#6EC6FF 9deg 18deg)}
+#fx-big .fx-text{position:relative;font-size:clamp(40px,12vw,62px);font-weight:900;color:#fff;background:var(--red);
+  padding:10px 24px;border-radius:22px;border:6px solid #fff;-webkit-text-stroke:2px var(--wood3);
+  box-shadow:0 8px 0 rgba(122,74,42,.5);white-space:nowrap;animation:stampIn .55s cubic-bezier(.2,1.6,.4,1) both}
+#fx-big.blue .fx-text{background:var(--blue)}
+
+#toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);z-index:90;background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.shake{animation:shake .5s ease}
+
+/* =========================================================
+   🏆 판결 · 다시 도전 화면
+   ========================================================= */
+#scr-result,#scr-over{background:linear-gradient(180deg,#FFF3D6,var(--mint));overflow-y:auto}
+.res-wrap{padding:60px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+.gavel{font-size:24px;font-weight:900;color:var(--wood3)}
+.gavel span{display:inline-block;animation:gavel .5s ease 3}
+.paper{position:relative;width:100%;background:#fff;border:4px solid var(--wood3);border-radius:18px;padding:18px 16px 16px;text-align:center;
+  background-image:repeating-linear-gradient(transparent 0 30px,#F3E6D6 30px 31px)}
+.paper .vp-head{font-size:22px;font-weight:900;letter-spacing:8px}
+.paper .vp-case{font-size:13px;color:var(--wood2);margin:4px 0 10px;font-weight:800}
+.paper .vp-text{font-size:18px;font-weight:800;line-height:1.6;margin:0;word-break:keep-all}
+.stamp{position:absolute;right:10px;bottom:-14px;color:var(--red);border:4px solid var(--red);border-radius:12px;padding:2px 10px;font-weight:900;font-size:20px;
+  background:#fff;transform:rotate(-14deg);animation:stampIn .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+.res-judge{height:130px}
+.res-judge .judge-wrap{justify-content:center}
+.stars{font-size:52px;letter-spacing:4px;line-height:1}
+.stars .star{display:inline-block;color:#E3DAD0;animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both}
+.stars .star.on{color:#FFB800;text-shadow:0 4px 0 #D08A00}
+.rank{font-weight:900;font-size:18px}
+.tip{width:100%;background:var(--sky2);border:3px solid var(--blue);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.55;word-break:keep-all}
+.tip b{display:block;margin-bottom:4px;font-size:16px}
+.cheer{margin:0;font-size:14px;font-weight:800;color:#D9466A;text-align:center;animation:pulseText 1.6s ease-in-out infinite}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.over-judge{height:170px}
+.over-judge .judge-wrap{justify-content:center}
+.res-wrap h2{margin:0;font-size:28px}
+.res-wrap .desc{margin:0;text-align:center;font-size:16px;line-height:1.6;font-weight:700}
+
+/* =========================================================
+   ✨ 애니메이션
+   ========================================================= */
+@keyframes fadeIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bounce{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-8px) scale(1.02,.98)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes tremble{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@keyframes wag{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}
+@keyframes yawn{0%,100%{transform:scale(1)}40%{transform:scale(1.06,.94) translateY(4px)}}
+@keyframes floatUp{0%{transform:translateY(6px);opacity:0}20%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cloud{from{transform:translateX(0)}to{transform:translateX(160vw)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04);box-shadow:0 5px 0 var(--wood3),0 0 0 6px rgba(255,212,92,.6)}}
+@keyframes pulseText{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes nudge{from{transform:translateY(0)}to{transform:translateY(4px)}}
+@keyframes sparkle{0%{transform:scale(1)}25%{transform:scale(1.25) rotate(-6deg);box-shadow:0 0 0 6px #FFD45C}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+@keyframes burst{0%{transform:scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:scale(1.1) rotate(40deg);opacity:0}}
+@keyframes stampIn{0%{transform:scale(3) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+@keyframes shake{0%,100%{transform:translate(0,0)}10%{transform:translate(-12px,5px)}20%{transform:translate(10px,-6px)}30%{transform:translate(-9px,-4px)}40%{transform:translate(8px,6px)}50%{transform:translate(-6px,3px)}60%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+@keyframes heartBreak{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-15deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes starPop{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+@keyframes gavel{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+@media (min-height:820px){ .bubble{font-size:18px;min-height:116px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 3D 그라데이션 정의 보관함 (화면에는 안 보임) -->
+  <div id="art-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></div>
+
+  <!-- 소리 켜기/끄기 -->
+  <button id="btn-sound" aria-label="소리 켜기/끄기">🔊</button>
+
+  <!-- ① 타이틀 화면 -->
+  <section id="scr-title" class="screen active">
+    <div class="clouds"><span>☁️</span><span>☁️</span><span>☁️</span></div>
+    <div class="title-wrap">
+      <div class="logo">
+        <div class="logo-sub">🌏 환경 추리 재판 게임</div>
+        <h1>지구 법정</h1>
+        <div class="logo-badge">범인은 누구냥?</div>
+      </div>
+      <div class="title-stage">
+        <div class="t-side" id="t-left"></div>
+        <div class="title-judge" id="title-judge"></div>
+        <div class="t-side" id="t-right"></div>
+      </div>
+      <button class="btn primary glow" id="btn-start" style="font-size:22px">⚖️ 재판 시작</button>
+
+      <!-- 🎮 게임 방법 (한눈에 보기) -->
+      <div class="howto">
+        <div class="howto-title">🎮 이렇게 플레이해요!</div>
+        <ol class="steps">
+          <li><span class="st-ic">🔎</span><div><b>조사</b>용의자를 눌러 질문하고 <em>증거 3개</em>를 모아요</div></li>
+          <li><span class="st-ic">⚖️</span><div><b>심문</b>증인의 진술을 ◀ ▶로 넘기며 <em>거짓말</em>을 찾아요</div></li>
+          <li><span class="st-ic">🔍</span><div><b>증거 제출</b>거짓 진술에 맞는 증거를 내밀어요 (틀리면 ❤️ -1)</div></li>
+          <li><span class="st-ic">👉</span><div><b>지목</b>진짜 원인을 지목하면 판결! 남은 하트 = <em>별점 ★</em></div></li>
+        </ol>
+        <button class="link-btn" id="btn-guide">📖 그림으로 자세히 보기</button>
+      </div>
+      <div class="section-title">📂 사건 선택</div>
+      <div class="case-list" id="case-list"></div>
+      <div class="total" id="total-stars"></div>
+    </div>
+    <footer class="credit">AI와 함께 만든 게임</footer>
+  </section>
+
+  <!-- ② 법정(게임) 화면 : 사건 소개 · 조사 · 심문 · 범인 지목 -->
+  <section id="scr-game" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-home" aria-label="타이틀로">🏠</button>
+      <div class="case-name" id="case-name"></div>
+      <button class="icon-btn" id="btn-help" aria-label="게임 방법">❓</button>
+      <div class="hearts" id="hearts"></div>
+    </header>
+    <div id="dlg-zone">
+      <div class="stage" id="stage">
+        <div class="bg-emoji" id="bg-emoji"></div>
+        <div class="scale">⚖️</div>
+        <div class="phase-label" id="phase-label"></div>
+        <div class="portrait" id="portrait"></div>
+        <div class="bench"></div>
+      </div>
+      <div class="bubble" id="bubble">
+        <div class="name" id="bubble-name"></div>
+        <div class="text" id="bubble-text"></div>
+        <div class="next" id="bubble-next">▼ 터치</div>
+      </div>
+      <div class="actions" id="actions"></div>
+    </div>
+    <div class="evbar" id="evbar"></div>
+  </section>
+
+  <!-- ③ 판결 화면 -->
+  <section id="scr-result" class="screen">
+    <div class="res-wrap">
+      <div class="gavel"><span>🔨</span> 땅! 땅! 땅!</div>
+      <div class="paper">
+        <div class="vp-head">판결문</div>
+        <div class="vp-case" id="res-case"></div>
+        <p class="vp-text" id="res-verdict"></p>
+        <div class="stamp">사건 해결</div>
+      </div>
+      <div class="res-judge" id="res-judge"></div>
+      <div class="stars" id="res-stars"></div>
+      <div class="rank" id="res-rank"></div>
+      <div class="tip"><b>🌍 오늘의 환경 상식</b><span id="res-tip"></span></div>
+      <button class="btn pink" id="btn-share">📤 결과 공유하기</button>
+      <p class="cheer">💖 이 게임이 재미있었다면 응원 버튼을 눌러주세요! 💖</p>
+      <div class="row2">
+        <button class="btn small" id="btn-retry">🔄 다시 하기</button>
+        <button class="btn small primary" id="btn-next">다음 사건 ▶</button>
+      </div>
+      <button class="btn small" id="btn-res-title">🏠 타이틀로</button>
+    </div>
+  </section>
+
+  <!-- ④ 다시 도전 화면 (하트 0개) -->
+  <section id="scr-over" class="screen">
+    <div class="res-wrap">
+      <div class="over-judge" id="over-judge"></div>
+      <h2>💤 재판 중단!</h2>
+      <p class="desc">냥판사가 지루해서 잠들어 버렸다냥…<br>증거와 진술을 다시 잘 살펴보자!</p>
+      <button class="btn primary" id="btn-over-retry">🔄 다시 도전</button>
+      <button class="btn small" id="btn-over-title">🏠 타이틀로</button>
+    </div>
+  </section>
+
+  <!-- 공용 레이어 -->
+  <div id="modal"><div class="modal-card" id="modal-card"></div></div>
+  <div id="fx-big"><div class="flash"></div><div class="burst"></div><div class="fx-text" id="fx-text"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   📚 사건 데이터 (CASES)
+   ---------------------------------------------------------------------
+   ▶ 새 사건을 추가하려면 아래 배열에 객체를 하나 더 넣기만 하면 됩니다.
+   - 대사(lines)는 문자열 또는 { s:말하는사람, f:표정, t:대사, sfx:효과음 } 형태
+     · s : 'judge'(냥판사) / 'me'(나, 변호사) / 'nar'(조사 메모) / 용의자 id
+           (생략하면 그 장면의 기본 화자)
+     · f : 'normal' 평소 / 'panic' 당황 / 'angry' 화남 / 'happy' 기쁨
+           (냥판사는 'normal' / 'wag' 꼬리 흔들기 / 'yawn' 하품)
+   - 용의자 그림은 아래 ART 객체에 용의자 id 와 같은 이름으로 그립니다.
+     그림이 없으면 emoji 위에 SVG 얼굴을 자동으로 그려 줍니다 (faceTop 으로 높이 % 조절)
+   - questions[].evidence : 그 질문을 하면 얻는 증거 id
+   - testimony.lines[].answer : 거짓 진술에 내야 할 증거 id (여러 개면 배열)
+   ===================================================================== */
+const CASES = [
+  /* ---------------- 사건 1 ---------------- */
+  {
+    id: 'turtle',
+    title: '바다거북 빨대 사건',
+    emoji: '🐢',
+    bg: '🏖️🌊',
+    intro: [
+      { f:'normal', t:'땅! 땅! 지금부터 지구 법정을 개정하겠다냥!', sfx:'gavel' },
+      '오늘 아침, 해변에서 코에 플라스틱 빨대가 꽂힌 바다거북이 발견됐다냥…',
+      '다행히 거북이는 구조됐지만, 범인은 아직 오리무중이다냥.',
+      { f:'wag', t:'신입 변호사! 용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
+    ],
+    suspects: [
+      {
+        id:'straw', name:'플라스틱 빨대', emoji:'🥤', faceTop:46, tag:'억울함 MAX · 목소리 큼',
+        greet:{ f:'angry', t:'왜! 또 나야?! 빨대만 보면 다들 나부터 의심하지!' },
+        questions:[
+          { q:'거북이 코에 꽂힌 거, 너 맞지?', lines:[
+            { f:'angry', t:'그래, 내 몸이 거기 있었던 건 맞아! 근데 내가 걸어서 바다에 갔겠냐고! 나 다리 없어!!' },
+            { f:'normal', t:'난 음료만 마시게 해줬을 뿐이라고!' } ] },
+          { q:'그날 누가 널 썼는데?', evidence:'receipt', lines:[
+            '어떤 아저씨가 편의점에서 날 샀어. 내 몸에 아직 그 영수증이 돌돌 말려 있다고!',
+            { f:'happy', t:'자, 가져가! 이게 증거야, 증거!' } ] },
+          { q:'바다에 간 기분은 어땠어?', lines:[
+            { f:'panic', t:'짜고… 차갑고… 갈매기가 자꾸 쪼아…' },
+            { f:'angry', t:'다음엔 꼭! 쓰레기통에 들어가고 싶다고!!' } ] }
+        ],
+        accuseWrong:'내가 범인이면 지구에 다리 달린 빨대가 있다는 거냐고!!'
+      },
+      {
+        id:'pack', name:'종이팩', emoji:'🧃', faceTop:44, speed:45, tag:'소심함 · 뭔가 숨기는 눈치',
+        greet:{ f:'panic', t:'히익…! 저, 저는 아무것도 못 봤어요… 아마도요…' },
+        questions:[
+          { q:'그날 해변에 있었어?', lines:[
+            { f:'panic', t:'네… 아니 아니요! …네.' },
+            '저도 버려진 채로 모래 위에 누워 있었거든요. 빨대 씨 바로 옆에…' ] },
+          { q:'솔직히 뭔가 봤지?', evidence:'cctv', lines:[
+            { f:'panic', t:'그, 그게… 말하면 혼날 것 같아서…' },
+            '사실… 제가 CCTV 기둥 바로 밑에 있었거든요. 화면을 몰래 찍어 뒀어요. 찰칵.',
+            { f:'happy', t:'여, 여기요… 제가 줬다고는 말하지 마세요…!' } ] },
+          { q:'너도 버려진 거야?', lines:[
+            { f:'panic', t:'흑… 저는 재활용될 수 있는데… 아무도 안 데려가 줬어요…' },
+            '종이팩은 씻어서 펼쳐 말리면 휴지로 다시 태어날 수 있는데…' ] }
+        ],
+        accuseWrong:'저, 저는 그냥 지켜봤을 뿐이에요…! 흐엥…'
+      },
+      {
+        id:'kim', name:'피서객 김씨', emoji:'🏖️', tag:'능청스러움 · 말 돌리기 달인',
+        greet:{ f:'happy', t:'아이고 변호사님~ 날씨 좋죠? 바다 좋죠? 저는 그냥 놀러 왔어요~' },
+        questions:[
+          { q:'그날 해변에서 뭐 했어요?', lines:[
+            '뭐 했냐뇨~ 태닝하고, 수박 먹고, 음료 마시고…',
+            { f:'happy', t:'아 근데 오늘 파도 진짜 좋네요? 서핑 좋아하세요?' } ] },
+          { q:'다 쓴 쓰레기는 어떻게 했어요?', evidence:'bin', lines:[
+            { f:'happy', t:'에이~ 저는 분리수거 했는데요? 저~기 저 분리수거함에 쏙!' },
+            { s:'nar', t:'(분리수거함을 열어 보니… 안이 텅 비어 있다!)' },
+            { f:'panic', t:'어라…? 청, 청소부 아저씨가 벌써 비우셨나 보죠~ 허허.' } ] },
+          { q:'빨대 꽂힌 음료 마셨어요?', lines:[
+            { f:'panic', t:'빠, 빨대요? 음… 마셨나? 안 마셨나? 기억이 가물가물~' },
+            '요즘 더위 때문에 기억력이 아주 그냥~ 허허허.' ] }
+        ],
+        accuseWrong:''
+      }
+    ],
+    evidence: [
+      { id:'cctv',    emoji:'📷', name:'해변 CCTV 사진',  desc:'김씨가 컵과 빨대를 모래 위에 그대로 두고 떠나는 모습이 찍혀 있다.' },
+      { id:'receipt', emoji:'🧾', name:'편의점 영수증',   desc:'사건 당일 오후 2시, 김씨가 빨대 꽂힌 아이스 음료를 샀다.' },
+      { id:'bin',     emoji:'🗑️', name:'텅 빈 분리수거함', desc:'그날 해변의 분리수거함은 하루 종일 텅 비어 있었다.' }
+    ],
+    testimony: {
+      witness:'kim',
+      pre:[
+        { s:'judge', t:'증인 김씨! 그날 있었던 일을 진술하라냥!' },
+        { s:'kim', f:'happy', t:'네네~ 뭐든 말씀드릴게요~ 저는 떳떳하니까요!' }
+      ],
+      lines:[
+        { t:'그날 저는 해변에서 시원~하게 음료를 한 잔 마셨어요.' },
+        { t:'빨대 음료요? 네, 편의점에서 사긴 했죠. 그게 뭐 어때서요?' },
+        { t:'다 마시고 나서 저는 분명히 분리수거함에 넣었어요!', answer:'bin' },
+        { t:'그러니까 빨대가 바다로 간 건… 바람 탓이에요! 바람!' }
+      ],
+      objection:[
+        { s:'me', f:'angry', t:'잠깐! 그날 해변 분리수거함은 하루 종일 텅 비어 있었습니다!' },
+        { s:'me', f:'angry', t:'분명히 넣었다면, 컵과 빨대는 대체 어디로 사라진 거죠?!' },
+        { s:'kim', f:'panic', t:'그, 그건…! 바, 바람이 분리수거함 뚜껑을 열고…?' },
+        { s:'judge', f:'wag', t:'말도 안 된다냥! 진술에 모순이 있다냥!' }
+      ],
+      hint:'“분리수거”라는 말… 증거함 속 증거와 맞는지 보라냥.'
+    },
+    culprit:'kim',
+    twist:[
+      { s:'me', f:'angry', t:'진짜 범인은… 김씨! 아니, 정확히는 김씨의 ‘습관’입니다!' },
+      { s:'me', t:'다 쓴 컵과 빨대를 해변에 그냥 두고 가는 습관이 거북이를 다치게 했어요.' },
+      { s:'kim', f:'panic', t:'으앗… 잠깐 두고 간 건데… 파도가 가져갈 줄은 몰랐어요…' },
+      { s:'straw', f:'happy', t:'거봐!! 난 억울했다고!! 으하하!' },
+      { s:'judge', f:'wag', t:'판결을 내리겠다냥!', sfx:'gavel' }
+    ],
+    verdict:'빨대는 무죄! 진짜 범인은 해변에 쓰레기를 두고 간 습관이다냥!',
+    tip:'바다로 간 플라스틱은 잘게 쪼개져 미세플라스틱이 되고, 결국 우리 식탁으로 돌아와요.'
+  },
+
+  /* ---------------- 사건 2 ---------------- */
+  {
+    id: 'river',
+    title: '초록 강물 사건',
+    emoji: '🐟',
+    bg: '🏞️🌳',
+    intro: [
+      { t:'땅! 땅! 두 번째 재판을 시작하겠다냥!', sfx:'gavel' },
+      '동네 강물이 하루아침에 초록색으로 변했다냥! 물고기들이 숨을 헐떡이고 있다냥…',
+      '냄새도 고약하다냥… 이 몸의 예민한 코가 괴롭다냥.',
+      { f:'wag', t:'용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
+    ],
+    suspects: [
+      {
+        id:'grass', name:'강가의 풀', emoji:'🌿', faceTop:40, tag:'억울함 · 울보',
+        greet:{ f:'angry', t:'초록색이라고 무조건 나야?! 나도 초록색이지만 강물을 물들인 적은 없어!' },
+        questions:[
+          { q:'강물을 초록색으로 만들었어?', lines:[
+            { f:'angry', t:'아니거든?! 난 강물에 뿌리만 살짝 담그고 있을 뿐이야!' },
+            { f:'panic', t:'오히려 요즘 숨이 막혀서 나도 시들시들하다고… 흑흑' } ] },
+          { q:'요즘 강물 상태는 어때?', evidence:'water', lines:[
+            '물을 마셔 보면 이상하게 미끌미끌해… 수질 검사관 아저씨가 검사표를 두고 갔어.',
+            { f:'angry', t:'여기 읽어 봐! ‘인’ 성분이 평소의 10배래! 10배!!' } ] },
+          { q:'너는 왜 초록색이야?', lines:[
+            { f:'happy', t:'후후, 햇빛 받아 광합성을 하니까! 건강한 초록이지~' },
+            '근데 강물이 초록색인 건 ‘녹조’래. 아주 작은 조류가 너무 많이 불어난 거래.' ] }
+        ],
+        accuseWrong:'내가 범인이면 세상 모든 풀이 범인이게?! 억울해 엉엉!'
+      },
+      {
+        id:'soap', name:'세제통', emoji:'🧴', faceTop:55, tag:'뻔뻔함 · 자기 자랑',
+        greet:{ f:'happy', t:'후훗, 무엇이든 반짝반짝하게 만드는 세제통 님이시다!' },
+        questions:[
+          { q:'너 때문에 강물이 더러워진 거 아냐?', lines:[
+            { f:'angry', t:'무슨 소리! 난 깨끗하게 만드는 존재라고! 더럽게 만드는 건… 음… 가끔?' },
+            '아무튼 날 쓰는 방법이 문제지, 난 잘못 없어!' ] },
+          { q:'네 친구들은 다 어디 있어?', evidence:'bottles', lines:[
+            { f:'panic', t:'치, 친구들? 어… 다 텅 빈 채로 어떤 차 트렁크에서 굴러다니고 있지…' },
+            '어제만 해도 꽉 차 있던 친구 세 통이 하루 만에 다 비었다니까? 여기 사진!' ] },
+          { q:'네 몸속엔 뭐가 들었어?', lines:[
+            { f:'happy', t:'거품을 팡팡 만드는 성분들! 그중엔 ‘인’ 성분도 있지~' },
+            '근데 그게 강으로 흘러가면 녹조의 먹이가 된다나 뭐라나? 몰라~ 난 뻔뻔하니까!' ] }
+        ],
+        accuseWrong:'나를 범인으로? 후훗, 통한테 손이 있어서 세차를 하겠어?'
+      },
+      {
+        id:'park', name:'세차하는 박씨', emoji:'🚗', speed:14, tag:'말이 엄청 빠름 · 급함',
+        greet:{ f:'happy', t:'네네안녕하세요변호사님! 제가좀바빠서요! 빨리빨리물어보세요!' },
+        questions:[
+          { q:'여기서 뭐 하세요?', lines:[
+            '세차요세차! 강가에서하면 물도공짜 경치도좋고 일석이조아니겠어요?',
+            { f:'happy', t:'매주일요일마다 여기서해요! 벌써3년째! 빨리빨리!' } ] },
+          { q:'세차한 물은 어디로 가요?', evidence:'foam', lines:[
+            { f:'panic', t:'물이요? 어…그냥…땅으로…흘러서…저기…' },
+            { s:'nar', t:'(박씨가 세차한 자리에서 강까지 하얀 거품 길이 이어져 있다!)' } ] },
+          { q:'세제는 얼마나 써요?', lines:[
+            '세제요? 많이쓸수록 반짝반짝하잖아요! 거품이 막 이~만큼!',
+            { f:'panic', t:'아아니 그러니까 제말은 적당히…적당히요! 진짜로!' } ] }
+        ],
+        accuseWrong:''
+      }
+    ],
+    evidence: [
+      { id:'water',   emoji:'🧪', name:'수질 검사표',    desc:'강물 속 ‘인’ 성분이 평소의 10배. 녹조가 생기기 딱 좋은 상태다.' },
+      { id:'bottles', emoji:'🧴', name:'빈 세제통 3개',  desc:'박씨의 차 트렁크에서 발견. 어제 산 세제 3통이 하루 만에 다 비었다.' },
+      { id:'foam',    emoji:'🫧', name:'거품 물길 사진', desc:'박씨의 세차 자리에서 강까지 하얀 거품 물길이 이어져 있다.' }
+    ],
+    testimony: {
+      witness:'park',
+      pre:[
+        { s:'judge', t:'증인 박씨! 천천히… 진술하라냥!' },
+        { s:'park', f:'happy', t:'천천히요? 그건좀어려운데! 해볼게요빨리빨리!' }
+      ],
+      lines:[
+        { t:'저는 매주 일요일 강가에서 세차를 해요! 경치가 좋거든요!' },
+        { t:'물은 강에서 떠다 썼어요! 공짜니까요! 절약이죠 절약!' },
+        { t:'세제는 딱! 한 방울만 썼어요! 진짜 딱 한 방울!', answer:'bottles' },
+        { t:'제 차 보셨어요? 반짝반짝하죠? 하하하!' }
+      ],
+      objection:[
+        { s:'me', f:'angry', t:'잠깐! 박씨의 차 트렁크에서 빈 세제통이 3개나 나왔습니다!' },
+        { s:'me', f:'angry', t:'한 방울만 썼다면서, 하루 만에 세 통이 비었다고요?!' },
+        { s:'park', f:'panic', t:'그그그그건 제차가 엄청엄청 커서요?!' },
+        { s:'judge', f:'wag', t:'아까 보니 경차였다냥! 진술에 모순이 있다냥!' }
+      ],
+      hint:'“한 방울”이라는 말… 정말일까냥? 세제통 증거를 보라냥.'
+    },
+    culprit:'park',
+    twist:[
+      { s:'me', f:'angry', t:'진짜 범인은 박씨… 아니, 강가에서 세제를 마구 써서 세차하는 ‘습관’입니다!' },
+      { s:'me', t:'세제 속 ‘인’ 성분이 강으로 흘러가 녹조의 먹이가 됐어요. 그래서 강물이 초록색이 된 거죠.' },
+      { s:'park', f:'panic', t:'그그그럼 이제부터 세차장에 가서 할게요! 빨리빨리 고칠게요!' },
+      { s:'grass', f:'happy', t:'휴~ 이제야 숨 좀 쉬겠다! 고마워 변호사!' },
+      { s:'judge', f:'wag', t:'판결을 내리겠다냥!', sfx:'gavel' }
+    ],
+    verdict:'세제통과 풀은 무죄! 진짜 범인은 강가에서 세제를 마구 쓴 세차 습관이다냥!',
+    tip:'세제 속 ‘인’ 같은 성분이 강으로 흘러가면 물속 조류가 폭발적으로 늘어나 녹조가 생기고, 물고기가 숨 쉴 산소가 줄어들어요.'
+  },
+
+  /* ---------------- 사건 3 ---------------- */
+  {
+    id: 'power',
+    title: '여름 전기요금 폭탄 사건',
+    emoji: '⚡',
+    bg: '🏠☀️',
+    intro: [
+      { t:'땅! 땅! 마지막 재판이다냥! …그런데 덥다냥…', sfx:'gavel' },
+      '한여름, 어느 집 전기요금이 평소의 3배나 나왔다냥!',
+      '집주인 이씨는 억울하다며 소송을 걸었다냥. 과연 범인은 누구냥?',
+      { f:'wag', t:'용의자 셋을 조사해서 증거 3개를 모아 오라냥!' }
+    ],
+    suspects: [
+      {
+        id:'ac', name:'에어컨', emoji:'❄️', faceTop:38, tag:'더위 타는 투덜이',
+        greet:{ f:'angry', t:'아 덥다 더워! 나도 덥다고! 쉬지도 못하고 24시간 일했다고!' },
+        questions:[
+          { q:'왜 그렇게 전기를 많이 먹었어?', lines:[
+            { f:'angry', t:'내가 먹고 싶어서 먹었냐?! 주인이 18도로 맞춰 놨다고! 18도!!' },
+            { f:'panic', t:'한여름에 18도 만들려면 얼마나 힘든 줄 알아? 헥헥…' } ] },
+          { q:'설정 기록 좀 볼 수 있어?', evidence:'remote', lines:[
+            '옜다, 리모컨 기록! 외출할 때도, 잘 때도 계속 18도야.',
+            { f:'angry', t:'일주일 동안 집에 아무도 없었는데도 나 혼자 쌩쌩 돌았다고!' } ] },
+          { q:'적당한 온도는 몇 도야?', lines:[
+            '여름엔 26도쯤이 딱 좋아. 선풍기랑 같이 쓰면 더 시원하고!',
+            { f:'happy', t:'그럼 나도 좀 쉬고, 전기도 아끼고~ 얼마나 좋아?' } ] }
+        ],
+        accuseWrong:'난 시키는 대로 했을 뿐이라고! 18도로 시킨 게 누군데!!'
+      },
+      {
+        id:'tap', name:'멀티탭', emoji:'🔌', faceTop:30, speed:55, tag:'조용히 웃음 · 미스터리',
+        greet:{ f:'happy', t:'……후후후.' },
+        questions:[
+          { q:'왜 자꾸 웃고 있어?', lines:[
+            { f:'happy', t:'후후… 아무도 날 신경 안 쓰거든… 그래서 웃지…' },
+            '내 몸엔 TV, 게임기, 전기밥솥, 충전기가 1년 내내 꽂혀 있어. 후후.' ] },
+          { q:'아무도 없을 때도 전기가 흘러?', evidence:'standby', lines:[
+            '물론이지… 다들 꺼진 척하지만, 조금씩 전기를 마시고 있어. 이걸 ‘대기전력’이라고 해…',
+            { f:'happy', t:'측정기로 재 본 결과야… 받아. 후후후.' } ] },
+          { q:'솔직히… 네가 범인이야?', lines:[
+            { f:'happy', t:'후후후… 내 스위치는 언제나 켜져 있지. 아무도 끄지 않았을 뿐…' },
+            { f:'panic', t:'아, 아니 난 범인 아냐! 오해하지 마! 후, 후후…' } ] }
+        ],
+        accuseWrong:'후후… 아니… 진짜 아니야… 내 스위치를 끄는 건 사람 손이라고…'
+      },
+      {
+        id:'lee', name:'집주인 이씨', emoji:'🏠', tag:'억울함 · 절약왕(이라고 주장)',
+        greet:{ f:'angry', t:'변호사님! 저 진짜 억울해요! 전기를 아껴 쓰는데 요금이 3배라니요!' },
+        questions:[
+          { q:'요즘 집에 자주 계세요?', evidence:'trip', lines:[
+            '아뇨! 지난주엔 일주일 내내 여행을 다녀왔어요. 집이 텅 비었죠!',
+            { f:'happy', t:'그러니까 전기를 쓸 리가 없다고요! 여기 여행 사진도 있어요~' } ] },
+          { q:'에어컨은 몇 도로 켜세요?', lines:[
+            { f:'happy', t:'저는 적당~히 켜요. 적. 당. 히.' },
+            { f:'panic', t:'몇 도냐고요? 그… 숫자는 잘 기억이 안 나네요…' } ] },
+          { q:'외출할 때 플러그는 뽑으세요?', lines:[
+            { f:'angry', t:'플러그를 왜 뽑아요? 꺼져 있으면 전기 안 먹는 거 아니에요?' },
+            { s:'nar', t:'(이씨는 ‘대기전력’을 모르는 것 같다…)' } ] }
+        ],
+        accuseWrong:''
+      }
+    ],
+    evidence: [
+      { id:'remote',  emoji:'🎛️', name:'에어컨 리모컨 기록', desc:'한 달 내내 설정 온도 18도. 집을 비운 동안에도 꺼진 적이 없다.' },
+      { id:'standby', emoji:'📊', name:'대기전력 측정표',  desc:'집에 아무도 없는데도 TV·게임기·밥솥이 계속 대기전력을 쓰고 있었다.' },
+      { id:'trip',    emoji:'✈️', name:'여행 사진',        desc:'이씨는 지난주 일주일 동안 집을 비우고 여행 중이었다.' }
+    ],
+    testimony: {
+      witness:'lee',
+      pre:[
+        { s:'judge', t:'증인 이씨! 억울한 점을 진술하라냥!' },
+        { s:'lee', f:'angry', t:'네! 다 말할게요! 저는 정말 억울하다고요!' }
+      ],
+      lines:[
+        { t:'저는 평소에 전기를 아껴 쓰는 절약왕이라고요!' },
+        { t:'지난주엔 일주일 내내 여행을 가서 집에 아무도 없었어요.' },
+        { t:'물론 나가기 전에 전부 다 끄고 나갔죠! 에어컨까지 싹!', answer:['remote','standby'] },
+        { t:'그러니까 전기요금 3배는 전기 회사의 실수예요!' }
+      ],
+      objection:[
+        { s:'me', f:'angry', t:'잠깐! 집이 비어 있는 동안에도 에어컨은 18도로 쌩쌩 돌았습니다!' },
+        { s:'me', f:'angry', t:'게다가 멀티탭엔 플러그가 전부 꽂혀 있어서 대기전력이 줄줄 샜다고요!' },
+        { s:'lee', f:'panic', t:'네에?! 리, 리모컨으로 끈 줄 알았는데…! 꺼져 있으면 괜찮은 거 아니었어요?!' },
+        { s:'judge', f:'wag', t:'모순 발견이다냥! “전부 다 끄고”는 거짓이었다냥!' }
+      ],
+      hint:'“전부 다 끄고 나갔다”는 말… 에어컨이나 멀티탭 증거와 맞는지 보라냥.'
+    },
+    culprit:'lee',
+    twist:[
+      { s:'me', f:'angry', t:'진짜 범인은… 이씨! 정확히는 플러그를 꽂아 두고, 에어컨을 18도로 켜 둔 ‘습관’입니다!' },
+      { s:'ac', f:'happy', t:'드디어 내 억울함이 풀렸다! 앞으로는 26도로 해 줘!' },
+      { s:'tap', f:'happy', t:'후후… 이제 내 스위치도 가끔은 꺼 줘…' },
+      { s:'lee', f:'panic', t:'흑… 앞으로 외출할 땐 멀티탭 스위치부터 끌게요!' },
+      { s:'judge', f:'wag', t:'판결을 내리겠다냥!', sfx:'gavel' }
+    ],
+    verdict:'에어컨과 멀티탭은 무죄! 진짜 범인은 플러그를 꽂아 두고 에어컨을 18도로 켜 둔 습관이다냥!',
+    tip:'꺼진 전자제품도 플러그가 꽂혀 있으면 ‘대기전력’을 써요. 외출할 땐 멀티탭 스위치를 끄고, 여름 냉방은 26℃ 정도가 적당해요.'
+  }
+];
+
+/* 오답일 때 냥판사의 하품 대사 */
+const YAWNS = [
+  '하아아암~ 그 증거는 관계없다냥… 졸리다냥…',
+  '음냐음냐… 변호사, 날 재우려는 거냥? 다시 생각해 보라냥.',
+  '흐아암~ 그건 아니다냥. 하트가 하나 줄었다냥!'
+];
+/* 별점별 칭호 */
+const RANKS = { 3:'🏅 명탐정 변호사다냥!', 2:'👍 꽤 하는 변호사다냥!', 1:'😅 아슬아슬 통과다냥!' };
+
+/* =====================================================================
+   💾 저장 (localStorage) — 실패해도 게임은 메모리로 정상 진행
+   ===================================================================== */
+const SAVE_KEY = 'earthCourt_save_v1';
+const Store = {
+  data: { stars:{}, sound:true, guide:false },
+  load(){
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      if(d && typeof d === 'object'){
+        if(d.stars && typeof d.stars === 'object') this.data.stars = d.stars;
+        this.data.sound = d.sound !== false;
+        this.data.guide = !!d.guide;
+      }
+    }catch(e){ /* 저장소를 못 써도 무시 */ }
+  },
+  save(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); }catch(e){ /* 무시 */ }
+  },
+  stars(id){ const n = Number(this.data.stars[id]); return n > 0 ? Math.min(3, n) : 0; }
+};
+
+/* =====================================================================
+   🔊 효과음 (Web Audio API로 직접 생성) — 첫 터치 후 시작
+   ===================================================================== */
+const Sfx = {
+  ctx:null, master:null, on:true,
+  init(){
+    try{
+      if(!this.ctx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.8;
+        this.master.connect(this.ctx.destination);
+      }
+      if(this.ctx.state === 'suspended') this.ctx.resume();
+    }catch(e){ this.ctx = null; }
+  },
+  ready(){ return this.on && this.ctx && this.ctx.state === 'running'; },
+  /* 기본 음 하나: 주파수, 길이, 파형, 볼륨, 지연, 끝 주파수(미끄러짐) */
+  tone(f, d, type='sine', v=0.15, delay=0, to=null){
+    if(!this.ready()) return;
+    try{
+      const c = this.ctx, t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      if(to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + d + 0.05);
+    }catch(e){}
+  },
+  /* 잡음(쾅, 슉 같은 소리) */
+  noise(d, v=0.2, freq=1000, delay=0){
+    if(!this.ready()) return;
+    try{
+      const c = this.ctx, t = c.currentTime + delay;
+      const buf = c.createBuffer(1, Math.floor(c.sampleRate * d), c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * (1 - i/ch.length);
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = v;
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(t);
+    }catch(e){}
+  },
+  blip(pitch=1){ this.tone((480 + Math.random()*120) * pitch, 0.035, 'square', 0.025); },
+  click(){ this.tone(700, 0.06, 'triangle', 0.12); },
+  evidence(){ [784, 988, 1175, 1568].forEach((f,i)=>this.tone(f, 0.22, 'triangle', 0.13, i*0.08)); this.tone(2093, 0.4, 'sine', 0.06, 0.34); },
+  objection(){ this.noise(0.3, 0.35, 1400); [262, 330, 392, 523].forEach(f=>this.tone(f, 0.55, 'sawtooth', 0.07)); this.tone(784, 0.5, 'square', 0.05, 0.05); },
+  wrong(){ this.tone(420, 0.4, 'sawtooth', 0.09, 0, 160); this.tone(300, 0.45, 'square', 0.05, 0.1, 120); },
+  yawn(){ this.tone(520, 1.0, 'sine', 0.12, 0, 190); this.tone(780, 1.0, 'sine', 0.03, 0, 280); },
+  gavel(){ this.noise(0.09, 0.6, 900); this.tone(140, 0.18, 'square', 0.16); },
+  meow(){ this.tone(650, 0.35, 'sine', 0.13, 0, 980); this.tone(980, 0.25, 'sine', 0.1, 0.3, 600); },
+  happy(){ [660, 880].forEach((f,i)=>this.tone(f, 0.12, 'triangle', 0.1, i*0.08)); },
+  panic(){ this.tone(900, 0.12, 'square', 0.04, 0, 1300); this.tone(900, 0.12, 'square', 0.04, 0.14, 1300); },
+  star(i){ this.tone(880 + i*220, 0.25, 'triangle', 0.15); this.tone(1760 + i*440, 0.2, 'sine', 0.05, 0.05); },
+  win(){ [523, 659, 784, 1047, 784, 1047].forEach((f,i)=>this.tone(f, 0.2, 'triangle', 0.12, i*0.12)); },
+  lose(){ [392, 349, 311, 262].forEach((f,i)=>this.tone(f, 0.35, 'triangle', 0.1, i*0.22)); }
+};
+
+/* =====================================================================
+   🧰 작은 도우미 함수
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function shake(){
+  const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+}
+/* 화면 가운데 큰 글자 효과 (증거 제출!, 재판 개정! 등) */
+function bigFx(text, variant=''){
+  const fx = $('#fx-big');
+  $('#fx-text').textContent = text;
+  fx.className = 'show ' + variant;
+  // 애니메이션 다시 재생
+  fx.querySelectorAll('*').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  return sleep(1150).then(()=>{ fx.className = ''; });
+}
+/* 모달 열기/닫기 */
+function openModal(html){
+  const m = $('#modal'), c = $('#modal-card');
+  c.innerHTML = html; m.classList.add('show');
+  return c;
+}
+function closeModal(){ $('#modal').classList.remove('show'); }
+
+/* =====================================================================
+   🐱 캐릭터 그림 (인라인 SVG / 이모지 조합)
+   ===================================================================== */
+/* ---------------------------------------------------------------------
+   🎨 3D 느낌 색 팔레트 — [밝은 부분, 중간, 그림자] 3단계 입체 그라데이션
+   (한 번만 만들어 두고 모든 캐릭터가 같이 씀)
+   --------------------------------------------------------------------- */
+const PAL = {
+  skin:['#FFF3EA','#FFD3B6','#E59E7B'],   fur:['#FFF2DC','#FFCB86','#DB8C40'],
+  furDark:['#FFC983','#E9973F','#A85E1A'], robe:['#8682B5','#46416B','#221F38'],
+  white:['#FFFFFF','#F1F2F8','#C3C6D6'],   pink:['#FFE1E9','#FF9DB4','#D45A79'],
+  red:['#FFB8BE','#FF5C6C','#B32638'],     eye:['#7A6A92','#2B2236','#0E0A14'],
+  hairBrown:['#C08E68','#7A4B2C','#3A2112'], hairBlack:['#77748A','#35313F','#121016'],
+  sky:['#DDF6FF','#6CCDF2','#2580B3'],     orange:['#FFE4C2','#FFA552','#C25F14'],
+  green:['#E6FBD8','#8FD67A','#3F8C33'],   leaf:['#DDFCBD','#76D24C','#2A7F1E'],
+  yellow:['#FFF8C9','#FFD45C','#C0900C'],  navy:['#97A3D6','#4C5794','#232A57'],
+  gray:['#FAFAFC','#D7D8E0','#9A9CAD'],    glass:['#8A9BB8','#2D3548','#0C1018'],
+  bubble:['#FFFFFF','#EAF8FF','#A8DCF5']
+};
+const INK = '#2B2236';
+const U = name => `url(#g-${name})`;
+/* 그라데이션 정의를 문서에 한 번 넣기 */
+function buildArtDefs(){
+  let s = '';
+  for(const k in PAL){
+    const [l, m, d] = PAL[k];
+    s += `<radialGradient id="g-${k}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${l}"/><stop offset=".5" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`;
+  }
+  $('#art-defs').innerHTML = `<svg width="0" height="0" aria-hidden="true"><defs>${s}</defs></svg>`;
+}
+
+/* 공용 조각: 바닥 그림자, 반짝이 하이라이트, 팔, 발, SVG 감싸기 */
+const ground = (rx=58) => `<ellipse cx="100" cy="212" rx="${rx}" ry="7" fill="#5a3a1a" opacity=".16"/>`;
+const shine = (cx, cy, rx, ry, rot=-25, op=.5) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${op}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+const arms = (g, y, dx) => `<ellipse cx="${100-dx}" cy="${y}" rx="9" ry="17" fill="${U(g)}" transform="rotate(28 ${100-dx} ${y})"/><ellipse cx="${100+dx}" cy="${y}" rx="9" ry="17" fill="${U(g)}" transform="rotate(-28 ${100+dx} ${y})"/>`;
+const feet = g => `<ellipse cx="80" cy="207" rx="14" ry="8" fill="${U(g)}"/><ellipse cx="120" cy="207" rx="14" ry="8" fill="${U(g)}"/>`;
+const wrap = (inner, label) => `<svg class="art" viewBox="0 0 200 220" role="img" aria-label="${label}">${inner}</svg>`;
+
+/* 얼굴 (눈·입·볼) — 표정: normal / panic / angry / happy */
+function face(cx, cy, s, m){
+  const n = v => (+v).toFixed(1);
+  const X = d => n(cx + d*s), Y = d => n(cy + d*s), S = v => n(v*s);
+  const line = w => `stroke="${INK}" stroke-width="${S(w)}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const blushOp = m === 'angry' ? .9 : .5;
+  let o = `<ellipse cx="${X(-34)}" cy="${Y(15)}" rx="${S(9)}" ry="${S(5.5)}" fill="#FF7F9C" opacity="${blushOp}"/><ellipse cx="${X(34)}" cy="${Y(15)}" rx="${S(9)}" ry="${S(5.5)}" fill="#FF7F9C" opacity="${blushOp}"/>`;
+  const eye = d => `<ellipse cx="${X(d)}" cy="${Y(0)}" rx="${S(9)}" ry="${S(11)}" fill="${U('eye')}"/><ellipse cx="${X(d+3)}" cy="${Y(-4)}" rx="${S(3.6)}" ry="${S(4.2)}" fill="#fff"/><circle cx="${X(d-3)}" cy="${Y(5)}" r="${S(1.8)}" fill="#fff" opacity=".85"/>`;
+  if(m === 'happy'){
+    o += `<path d="M${X(-31)} ${Y(3)} Q${X(-22)} ${Y(-10)} ${X(-13)} ${Y(3)}" ${line(4.5)}/><path d="M${X(13)} ${Y(3)} Q${X(22)} ${Y(-10)} ${X(31)} ${Y(3)}" ${line(4.5)}/>`;
+    o += `<path d="M${X(-12)} ${Y(15)} Q${X(0)} ${Y(36)} ${X(12)} ${Y(15)} Z" fill="#C2475E" stroke="${INK}" stroke-width="${S(3)}" stroke-linejoin="round"/><ellipse cx="${X(0)}" cy="${Y(25)}" rx="${S(5)}" ry="${S(3)}" fill="#FF9DB4"/>`;
+  }else if(m === 'panic'){
+    o += [-22, 22].map(d => `<circle cx="${X(d)}" cy="${Y(0)}" r="${S(11)}" fill="#fff" stroke="${INK}" stroke-width="${S(3)}"/><circle cx="${X(d)}" cy="${Y(1)}" r="${S(3.2)}" fill="${INK}"/>`).join('');
+    o += `<path d="M${X(-12)} ${Y(22)} l${S(4)} ${S(-4)} l${S(4)} ${S(4)} l${S(4)} ${S(-4)} l${S(4)} ${S(4)} l${S(4)} ${S(-4)} l${S(4)} ${S(4)}" ${line(3.5)}/>`;
+    o += `<path d="M${X(-20)} ${Y(-36)} v${S(12)} M${X(0)} ${Y(-39)} v${S(12)} M${X(20)} ${Y(-36)} v${S(12)}" stroke="#7FA8FF" stroke-width="${S(3)}" stroke-linecap="round" opacity=".75"/>`;
+  }else if(m === 'angry'){
+    o += eye(-22) + eye(22);
+    o += `<path d="M${X(-34)} ${Y(-18)} L${X(-12)} ${Y(-10)}" ${line(5)}/><path d="M${X(34)} ${Y(-18)} L${X(12)} ${Y(-10)}" ${line(5)}/>`;
+    o += `<path d="M${X(-10)} ${Y(26)} Q${X(0)} ${Y(16)} ${X(10)} ${Y(26)}" ${line(4)}/>`;
+  }else{
+    o += eye(-22) + eye(22);
+    o += `<path d="M${X(-8)} ${Y(19)} Q${X(0)} ${Y(27)} ${X(8)} ${Y(19)}" ${line(3.5)}/>`;
+  }
+  return o;
+}
+
+/* 사람 캐릭터 공통 몸 (큰 머리 · 작은 몸의 귀여운 2등신) */
+function person(o, m, label){
+  let s = ground(60);
+  s += `<path d="M46 216 C44 172 64 148 100 148 C136 148 156 172 154 216 Z" fill="${U(o.shirt)}"/>`;
+  s += o.deco || '';
+  s += `<ellipse cx="48" cy="184" rx="13" ry="22" fill="${U(o.shirt)}" transform="rotate(22 48 184)"/><ellipse cx="152" cy="184" rx="13" ry="22" fill="${U(o.shirt)}" transform="rotate(-22 152 184)"/>`;
+  s += `<circle cx="41" cy="203" r="10" fill="${U('skin')}"/><circle cx="159" cy="203" r="10" fill="${U('skin')}"/>`;
+  s += o.hold || '';
+  s += `<circle cx="37" cy="102" r="12" fill="${U('skin')}"/><circle cx="163" cy="102" r="12" fill="${U('skin')}"/>`;
+  s += `<circle cx="100" cy="94" r="64" fill="${U('skin')}"/>`;
+  s += face(100, 106, 1, m);
+  s += o.hair || '';
+  s += o.acc || '';
+  s += shine(74, 60, 14, 8);
+  return wrap(s, label);
+}
+
+/* =====================================================================
+   🧸 캐릭터 그림 모음 (ART) — 키는 용의자 id 와 같아야 함
+   새 용의자는 여기에 함수를 추가하거나, 없으면 이모지+얼굴로 자동 표시
+   ===================================================================== */
+const ART = {
+  /* 🧑‍💼 나 (신입 환경 변호사) */
+  me: m => person({ shirt:'navy',
+    deco:`<path d="M80 150 L100 190 L120 150 Z" fill="#fff"/><path d="M96 156 L104 156 L108 184 L100 194 L92 184 Z" fill="${U('green')}"/><circle cx="130" cy="176" r="7" fill="${U('yellow')}"/>`,
+    hair:`<path d="M36 94 C30 40 70 24 100 26 C140 26 172 46 164 94 C160 80 152 70 140 64 C120 72 90 72 70 62 C56 70 44 80 36 94 Z" fill="${U('hairBrown')}"/><path d="M104 28 C98 10 120 4 124 16 C116 14 110 20 110 28 Z" fill="${U('hairBrown')}"/>`
+  }, m, '신입 환경 변호사'),
+
+  /* 🏖️ 피서객 김씨 — 하와이안 셔츠 + 머리 위 선글라스 */
+  kim: m => person({ shirt:'sky',
+    deco: [[70,176],[128,170],[92,202],[140,206],[62,208]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FF8FA8"/><circle cx="${x}" cy="${y}" r="2.6" fill="#FFE066"/>`).join('') + `<path d="M82 150 L100 174 L118 150 Z" fill="#fff"/>`,
+    hair:`<path d="M36 92 C30 44 66 24 100 26 C136 24 172 46 164 92 C158 76 144 64 124 62 C114 72 96 72 88 64 C70 66 50 74 36 92 Z" fill="${U('hairBrown')}"/><path d="M98 30 C92 14 106 6 114 16 C108 18 104 22 106 30 Z" fill="${U('hairBrown')}"/>`,
+    acc:`<g transform="rotate(-6 100 46)"><rect x="60" y="34" width="34" height="20" rx="9" fill="${U('glass')}"/><rect x="106" y="34" width="34" height="20" rx="9" fill="${U('glass')}"/><rect x="92" y="41" width="16" height="4" rx="2" fill="#2D3548"/><rect x="66" y="37" width="10" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="112" y="37" width="10" height="4" rx="2" fill="#fff" opacity=".6"/></g>`
+  }, m, '피서객 김씨'),
+
+  /* 🚗 세차하는 박씨 — 빨간 모자 + 목수건 + 거품 스펀지 */
+  park: m => person({ shirt:'orange',
+    deco:`<path d="M72 158 L82 216 M128 158 L118 216" stroke="#3B86D9" stroke-width="9"/>`,
+    hold:`<rect x="146" y="184" width="34" height="22" rx="8" fill="${U('yellow')}" transform="rotate(-15 163 195)"/><circle cx="174" cy="176" r="6" fill="${U('bubble')}"/><circle cx="186" cy="164" r="4" fill="${U('bubble')}"/><circle cx="168" cy="160" r="3" fill="${U('bubble')}"/>`,
+    hair:`<path d="M38 104 C34 80 42 66 56 62 L60 92 C50 92 44 96 38 104 Z M162 104 C166 80 158 66 144 62 L140 92 C150 92 156 96 162 104 Z" fill="${U('hairBlack')}"/>`,
+    acc:`<path d="M38 76 C36 20 164 20 162 76 Z" fill="${U('red')}"/><path d="M36 74 C70 64 130 64 164 74 C170 86 150 92 100 90 C50 92 30 86 36 74 Z" fill="#C0313F"/><circle cx="100" cy="26" r="6" fill="#C0313F"/><circle cx="100" cy="50" r="10" fill="#fff"/><path d="M95 50 l3 4 l6 -8" stroke="#FF5C6C" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 150 C80 164 120 164 138 150 L136 166 C118 178 82 178 64 166 Z" fill="${U('white')}"/>`
+  }, m, '세차하는 박씨'),
+
+  /* 🏠 집주인 이씨 — 동그란 안경 + 전기요금 고지서 */
+  lee: m => person({ shirt:'green',
+    deco:`<path d="M84 150 L100 166 L116 150 Z" fill="#fff"/>`,
+    hold:`<g transform="rotate(12 162 182)"><rect x="142" y="148" width="40" height="52" rx="5" fill="${U('white')}"/><text x="162" y="170" font-size="12" font-weight="900" text-anchor="middle" fill="#FF5C6C">₩₩₩</text><rect x="149" y="178" width="26" height="3" rx="1.5" fill="#bbb"/><rect x="149" y="186" width="18" height="3" rx="1.5" fill="#bbb"/></g><circle cx="159" cy="203" r="10" fill="${U('skin')}"/>`,
+    hair:`<path d="M36 96 C28 42 70 24 104 28 C142 30 172 52 164 96 C152 72 128 58 98 56 C72 58 50 72 36 96 Z" fill="${U('hairBlack')}"/><path d="M60 50 C80 36 120 36 150 60" stroke="#fff" stroke-width="3" opacity=".25" fill="none"/>`,
+    acc:`<g fill="rgba(255,255,255,.2)" stroke="#3A3446" stroke-width="4"><circle cx="78" cy="106" r="17"/><circle cx="122" cy="106" r="17"/></g><path d="M95 104 Q100 100 105 104" stroke="#3A3446" stroke-width="4" fill="none"/>`
+  }, m, '집주인 이씨'),
+
+  /* 🥤 플라스틱 빨대 (컵) */
+  straw: m => wrap(ground(46) + feet('red') +
+    `<path d="M114 98 L120 36 L150 20" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 98 L120 36 L150 20" stroke="#FF5C6C" stroke-width="13" fill="none" stroke-dasharray="9 9" stroke-linejoin="round"/>` +
+    arms('red', 152, 54) +
+    `<path d="M56 98 L144 98 L132 202 Q100 212 68 202 Z" fill="${U('red')}"/><path d="M60 112 L140 112 L138 126 L62 126 Z" fill="#fff" opacity=".9"/>` +
+    `<path d="M54 98 Q100 68 146 98 Z" fill="${U('white')}"/><ellipse cx="100" cy="99" rx="50" ry="10" fill="${U('white')}"/>` +
+    face(100, 160, .9, m) + shine(72, 152, 7, 28, 8, .45), '플라스틱 빨대'),
+
+  /* 🧃 종이팩 */
+  pack: m => wrap(ground(52) + feet('yellow') +
+    `<path d="M126 56 L132 22 L150 14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+    arms('yellow', 140, 62) +
+    `<path d="M144 62 L162 50 L162 194 L144 206 Z" fill="#D9A92A"/><path d="M56 62 L74 50 L162 50 L144 62 Z" fill="#FFF0A6"/>` +
+    `<rect x="56" y="62" width="88" height="144" rx="8" fill="${U('yellow')}"/>` +
+    `<circle cx="100" cy="176" r="17" fill="${U('green')}"/><path d="M92 180 Q96 164 110 168 Q106 182 92 180 Z" fill="#fff" opacity=".9"/>` +
+    face(100, 118, .85, m) + shine(70, 100, 6, 22, 5, .5), '종이팩'),
+
+  /* 🌿 강가의 풀 */
+  grass: m => {
+    const blade = (x, h, r) => `<path d="M${x-10} 150 C${x-12} ${150-h*.5} ${x-4} ${150-h*.85} ${x} ${150-h} C${x+4} ${150-h*.85} ${x+12} ${150-h*.5} ${x+10} 150 Z" fill="${U('leaf')}" transform="rotate(${r} ${x} 150)"/>`;
+    return wrap(ground(64) + blade(56,90,-22) + blade(78,120,-10) + blade(100,135,0) + blade(122,118,10) + blade(144,92,22) +
+      arms('leaf', 170, 64) +
+      `<ellipse cx="100" cy="164" rx="64" ry="48" fill="${U('leaf')}"/>` +
+      `<circle cx="150" cy="126" r="9" fill="#fff"/><circle cx="150" cy="126" r="4" fill="#FFD45C"/>` +
+      face(100, 160, .9, m) + shine(68, 140, 14, 7, -20, .45), '강가의 풀');
+  },
+
+  /* 🧴 세제통 */
+  soap: m => wrap(ground(50) +
+    `<circle cx="38" cy="72" r="12" fill="${U('bubble')}"/><circle cx="164" cy="48" r="9" fill="${U('bubble')}"/><circle cx="174" cy="96" r="6" fill="${U('bubble')}"/>` +
+    feet('sky') + arms('sky', 150, 56) +
+    `<rect x="86" y="26" width="58" height="13" rx="6.5" fill="${U('pink')}"/><rect x="88" y="34" width="24" height="40" rx="5" fill="${U('pink')}"/>` +
+    `<rect x="78" y="68" width="44" height="20" rx="7" fill="${U('white')}"/>` +
+    `<rect x="54" y="82" width="92" height="126" rx="30" fill="${U('sky')}"/><rect x="64" y="118" width="72" height="72" rx="20" fill="#fff" opacity=".85"/>` +
+    face(100, 148, .78, m) + shine(68, 112, 7, 20, 10, .55), '세제통'),
+
+  /* ❄️ 에어컨 (스탠드형, 설정 온도 18°) */
+  ac: m => wrap(ground(54) +
+    `<path d="M36 112 q-10 8 0 16 q10 8 0 16 M20 100 q-10 8 0 16 q10 8 0 16" stroke="#8FD0FF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` +
+    arms('white', 132, 56) +
+    `<rect x="50" y="30" width="100" height="180" rx="26" fill="${U('white')}"/>` +
+    `<rect x="64" y="46" width="72" height="30" rx="10" fill="#DCE8F4"/><path d="M72 54 H128 M72 62 H128 M72 70 H128" stroke="#A9C3DE" stroke-width="3" stroke-linecap="round"/>` +
+    `<rect x="76" y="168" width="48" height="26" rx="8" fill="#2B3346"/><text x="100" y="187" font-size="16" font-weight="900" text-anchor="middle" fill="#7CF0FF" font-family="monospace">18°</text>` +
+    face(100, 120, .85, m) + shine(66, 100, 7, 30, 4, .7), '에어컨'),
+
+  /* 🔌 멀티탭 (스위치 ON, 플러그 꽂힌 채) */
+  tap: m => wrap(ground(56) +
+    `<path d="M86 192 C64 214 30 206 20 186" stroke="#D7D8E0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M114 184 C150 182 172 196 180 212" stroke="#D7D8E0" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+    arms('white', 112, 42) +
+    `<rect x="66" y="24" width="68" height="188" rx="22" fill="${U('white')}"/>` +
+    `<rect x="80" y="36" width="40" height="24" rx="8" fill="${U('red')}"/><text x="100" y="53" font-size="12" font-weight="900" text-anchor="middle" fill="#fff">ON</text>` +
+    face(100, 98, .72, m) +
+    [146, 184].map(y => `<circle cx="100" cy="${y}" r="17" fill="${U('gray')}"/><rect x="92" y="${y-7}" width="4" height="14" rx="2" fill="#666"/><rect x="104" y="${y-7}" width="4" height="14" rx="2" fill="#666"/>`).join('') +
+    `<rect x="86" y="172" width="28" height="24" rx="6" fill="${U('gray')}"/>` +
+    shine(80, 70, 5, 26, 3, .7), '멀티탭')
+};
+
+/* 🐱 냥판사 SVG — 상태(normal/wag/yawn)는 바깥 클래스로 바꿈 */
+function judgeSVG(){
+  return `
+<svg class="judge" viewBox="0 0 220 210" role="img" aria-label="냥판사">
+  <ellipse cx="110" cy="206" rx="64" ry="6" fill="#5a3a1a" opacity=".15"/>
+  <g class="tail">
+    <path d="M160 178 C 205 170, 214 115, 192 86" stroke="${U('furDark')}" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <circle cx="192" cy="88" r="9" fill="#B8681F"/>
+  </g>
+  <path d="M48 212 C 48 152, 80 134, 110 134 C 140 134, 172 152, 172 212 Z" fill="${U('robe')}"/>
+  <path d="M92 136 L110 172 L128 136 Z" fill="${U('white')}"/>
+  <path d="M97 146 L110 153 L97 161 Z M123 146 L110 153 L123 161 Z" fill="${U('pink')}"/>
+  <circle cx="110" cy="153" r="4.5" fill="#E0485F"/>
+  <ellipse cx="76" cy="200" rx="15" ry="11" fill="${U('fur')}"/><ellipse cx="144" cy="200" rx="15" ry="11" fill="${U('fur')}"/>
+  <path d="M58 64 L64 10 L104 40 Z" fill="${U('fur')}" stroke="${U('fur')}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M69 52 L72 27 L89 41 Z" fill="${U('pink')}"/>
+  <path d="M162 64 L156 10 L116 40 Z" fill="${U('fur')}" stroke="${U('fur')}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M151 52 L148 27 L131 41 Z" fill="${U('pink')}"/>
+  <ellipse cx="110" cy="84" rx="64" ry="56" fill="${U('fur')}"/>
+  <path d="M100 32 L104 50 M110 30 L110 50 M120 32 L116 50" stroke="#E39A4F" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="110" cy="106" rx="26" ry="18" fill="#FFF6E8" opacity=".85"/>
+  <ellipse cx="72" cy="102" rx="11" ry="7" fill="#FF8FA8" opacity=".55"/>
+  <ellipse cx="148" cy="102" rx="11" ry="7" fill="#FF8FA8" opacity=".55"/>
+  <g class="e-open">
+    <ellipse cx="86" cy="82" rx="9" ry="11" fill="${U('eye')}"/><ellipse cx="134" cy="82" rx="9" ry="11" fill="${U('eye')}"/>
+    <ellipse cx="89" cy="77" rx="3.5" ry="4" fill="#fff"/><ellipse cx="137" cy="77" rx="3.5" ry="4" fill="#fff"/>
+    <circle cx="83" cy="87" r="1.8" fill="#fff" opacity=".85"/><circle cx="131" cy="87" r="1.8" fill="#fff" opacity=".85"/>
+  </g>
+  <g class="e-happy">
+    <path d="M76 86 Q86 72 96 86" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M124 86 Q134 72 144 86" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g class="e-closed">
+    <path d="M76 82 Q86 90 96 82" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M124 82 Q134 90 144 82" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M103 96 L117 96 L110 104 Z" fill="${U('pink')}"/>
+  <path class="m-normal" d="M98 107 Q104 115 110 107 Q116 115 122 107" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse class="m-yawn" cx="110" cy="118" rx="13" ry="15" fill="#B5485B" stroke="${INK}" stroke-width="3"/>
+  <path d="M44 94 L70 98 M42 106 L70 106 M176 94 L150 98 M178 106 L150 106" stroke="#C98A4F" stroke-width="3" stroke-linecap="round"/>
+  ${shine(82, 48, 18, 9, -20, .45)}
+</svg>`;
+}
+function judgeHTML(f='normal'){
+  const fx = f === 'yawn' ? '하아암~ 💤' : f === 'wag' ? '살랑살랑 💛' : '';
+  return `<div class="judge-wrap j-${f}">${judgeSVG()}<div class="fx">${fx}</div></div>`;
+}
+/* (예비용) 그림이 없는 새 용의자: 이모지 위에 그리는 얼굴 */
+function faceOverlay(S, m){
+  return `<svg class="face" style="top:${S.faceTop || 40}%" viewBox="0 0 100 64">${face(50, 26, .9, m)}</svg>`;
+}
+/* 용의자 그림 (작은 카드용 / 무대용 공용) */
+function artOf(S, f='normal'){
+  if(ART[S.id]) return ART[S.id](f);
+  return `<div class="em">${S.emoji}</div>${faceOverlay(S, f)}`;
+}
+function susHTML(S, f='normal'){
+  const fx = { panic:'💦', angry:'💢', happy:'✨' }[f] || '';
+  return `<div class="sus ${ART[S.id] ? 'has-art' : ''} m-${f}"><div class="bod">${artOf(S, f)}</div><div class="fx">${fx}</div></div>`;
+}
+function meHTML(f='normal'){
+  const fx = { angry:'❗', happy:'✨', panic:'💦' }[f] || '';
+  return `<div class="sus has-art m-${f === 'angry' ? 'happy' : f}"><div class="bod">${ART.me(f === 'angry' ? 'normal' : f)}</div><div class="badge">🌱 변호사</div><div class="fx">${fx}</div></div>`;
+}
+
+/* =====================================================================
+   📖 게임 방법 가이드 (넘겨 보는 설명서)
+   ===================================================================== */
+const GUIDE = [
+  { ic:'🎯', title:'게임 목표',
+    demo:() => `<div class="g-art">${judgeHTML('wag')}</div><div class="g-big">🐢🌊⚡</div>`,
+    body:'환경을 아프게 한 사건의 <b>진짜 범인</b>을 찾아 판결을 받아 내는 게임이에요!<br>🐱 냥판사 힌트: 범인은 늘 <em>물건</em>이 아니라 <em>사람의 습관</em>이다냥!' },
+  { ic:'🔎', title:'1단계 · 조사',
+    demo:() => `<div class="g-art">${ART.straw('angry')}</div><div class="g-art">${ART.pack('panic')}</div><div class="g-art">${ART.kim('happy')}</div>`,
+    body:'용의자 카드를 눌러 <b>질문 버튼</b>으로 이야기를 들어요.<br>어떤 질문을 하면 <em>증거 카드</em>를 얻어요. 아래 🧳 증거함에 <em>3개</em>가 모이면 <b>“재판 개정!”</b> 버튼이 켜져요.' },
+  { ic:'⚖️', title:'2단계 · 심문',
+    demo:() => `<div class="mock"><div class="mock-bubble">“저는 분명히 분리수거함에 넣었어요!”</div><div class="mock-row"><span class="mock-btn">◀</span><span class="mock-btn red">🔍 증거 제출!</span><span class="mock-btn">▶</span></div></div>`,
+    body:'증인이 진술을 한 줄씩 말해요.<br><b>◀ ▶</b> 버튼으로 진술을 넘겨 보면서 <em>증거와 맞지 않는 거짓말</em>을 찾아요.' },
+  { ic:'🔍', title:'3단계 · 증거 제출',
+    demo:() => `<div class="mock"><div class="mock-stamp">증거 제출!</div><div class="mock-row" style="font-size:26px">❤️❤️🤍</div></div>`,
+    body:'거짓말을 찾으면 <b>“증거 제출!”</b>을 누르고, 그 거짓을 밝혀 줄 증거를 골라요.<br>틀리면 냥판사가 하품하고 <em>❤️ 하나</em>가 줄어요. 하트가 0개면 다시 도전!' },
+  { ic:'👉', title:'4단계 · 범인 지목',
+    demo:() => `<div class="g-art">${ART.kim('panic')}</div><div class="g-big" style="color:#FFB800">★★★</div>`,
+    body:'마지막으로 <b>진짜 원인</b>을 지목하면 판결!<br>남은 하트 수가 곧 <em>별점 ★</em>이에요. 결과를 친구에게 공유해 봐요!' },
+  { ic:'💡', title:'꿀팁',
+    demo:() => `<div class="g-art">${judgeHTML('normal')}</div>`,
+    body:'• 말풍선을 누르면 대사가 바로 나오고, 한 번 더 누르면 다음으로 넘어가요.<br>• 🧳 증거함의 카드를 누르면 내용을 다시 볼 수 있어요.<br>• 하트가 1개 남으면 냥판사가 <em>힌트</em>를 줘요.<br>• 게임 중에도 위쪽 <b>❓</b> 버튼으로 이 설명을 볼 수 있어요.' }
+];
+/* 가이드 열기: start = 시작 페이지, onDone = 마지막에 누를 때 할 일 */
+function openGuide(start=0, onDone=null){
+  let p = start;
+  const render = () => {
+    const g = GUIDE[p], last = p === GUIDE.length - 1;
+    const c = openModal(`<div class="guide">
+      <button class="g-skip" data-act="skip">${onDone ? '건너뛰기 ✕' : '닫기 ✕'}</button>
+      <div class="g-step">${p+1} / ${GUIDE.length}</div>
+      <h3>${g.ic} ${g.title}</h3>
+      <div class="g-demo">${g.demo()}</div>
+      <div class="g-body">${g.body}</div>
+      <div class="dots" style="margin-top:12px">${GUIDE.map((_, i) => `<i class="${i === p ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="g-nav">
+        <button class="btn small" data-act="prev" ${p === 0 ? 'disabled' : ''}>◀ 이전</button>
+        <button class="btn small ${last ? 'red' : 'primary'}" data-act="next">${last ? (onDone ? '⚖️ 알겠어! 재판 시작' : '알겠어! 👍') : '다음 ▶'}</button>
+      </div></div>`);
+    c.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+      Sfx.click();
+      const a = b.dataset.act;
+      if(a === 'prev' && p > 0){ p--; render(); }
+      else if(a === 'next' && !last){ p++; render(); }
+      else if(a === 'next' || a === 'skip'){ closeModal(); Store.data.guide = true; Store.save(); if(onDone) onDone(); }
+    });
+  };
+  render();
+}
+
+/* =====================================================================
+   🎮 게임 상태
+   ===================================================================== */
+const G = {
+  ci:0,          // 현재 사건 번호
+  hearts:3,      // 남은 하트
+  ev:[],         // 모은 증거 id
+  asked:{},      // 질문한 기록  { 'kim-0': true }
+  tIdx:0,        // 현재 보고 있는 진술 번호
+  phase:'title', // title / intro / hub / talk / trial / accuse / result
+  busy:false,    // 대사 진행 중이면 버튼 막기
+  tok:0          // 화면 전환 시 이전 대사 흐름을 끊기 위한 번호
+};
+const C = () => CASES[G.ci];
+const sus = id => C().suspects.find(s => s.id === id);
+const evd = id => C().evidence.find(e => e.id === id);
+
+/* =====================================================================
+   💬 대화 시스템 — 타자 효과, 화면 누르면 전체 표시 / 다음 대사
+   ===================================================================== */
+const D = { timer:null, typing:false, finish:null, waiter:null };
+
+function speedOf(s){
+  if(s === 'judge' || s === 'me' || s === 'nar') return 30;
+  const S = sus(s); return (S && S.speed) || 32;
+}
+/* 말하는 캐릭터를 무대에 표시 */
+function showSpeaker(s, f='normal'){
+  const name = $('#bubble-name'), p = $('#portrait');
+  if(s === 'nar'){ name.textContent = '🔎 조사 메모'; name.className = 'name nar'; return; }
+  if(s === 'judge'){
+    p.innerHTML = judgeHTML(f); name.textContent = '🐱 냥판사'; name.className = 'name judge';
+    if(f === 'yawn') Sfx.yawn(); else if(f === 'wag') Sfx.happy();
+  }else if(s === 'me'){
+    p.innerHTML = meHTML(f); name.textContent = '🧑‍💼 나 (신입 환경 변호사)'; name.className = 'name me';
+  }else{
+    const S = sus(s); if(!S) return;
+    p.innerHTML = susHTML(S, f); name.textContent = `${S.emoji} ${S.name}`; name.className = 'name';
+    if(f === 'panic') Sfx.panic();
+  }
+}
+/* 글자를 한 자씩 출력 (기다리지 않아도 됨) */
+function typeText(text, speed=30){
+  clearInterval(D.timer);
+  const el = $('#bubble-text'), chars = Array.from(text);
+  const portrait = $('#portrait');
+  el.textContent = ''; D.typing = true;
+  portrait.classList.add('talking');
+  return new Promise(res => {
+    let i = 0;
+    D.finish = () => {
+      clearInterval(D.timer); el.textContent = text; D.typing = false; D.finish = null;
+      portrait.classList.remove('talking'); res();
+    };
+    D.timer = setInterval(() => {
+      i++; el.textContent = chars.slice(0, i).join('');
+      if(i % 2 === 0 && chars[i-1] !== ' ') Sfx.blip(speed < 20 ? 1.3 : speed > 40 ? 0.8 : 1);
+      if(i >= chars.length && D.finish) D.finish();
+    }, speed);
+  });
+}
+/* 화면을 누를 때까지 기다림 */
+function waitTap(){
+  $('#bubble-next').classList.add('show');
+  return new Promise(res => { D.waiter = () => { D.waiter = null; $('#bubble-next').classList.remove('show'); res(); }; });
+}
+/* 화면 터치: 타자 중이면 전체 표시, 아니면 다음 대사 */
+function onDialogTap(e){
+  if(e && e.target.closest && e.target.closest('button')) return;
+  if(D.typing && D.finish){ D.finish(); return; }
+  if(D.waiter) D.waiter();
+}
+/* 대사 여러 줄 재생. 중간에 화면이 바뀌면 false 반환 */
+async function sayLines(lines, def){
+  const tok = G.tok;
+  G.busy = true; setActions([]);
+  for(const raw of lines){
+    if(tok !== G.tok) return false;
+    const L = typeof raw === 'string' ? { s:def, f:'normal', t:raw } : { s:raw.s || def, f:raw.f || 'normal', t:raw.t, sfx:raw.sfx };
+    showSpeaker(L.s, L.f);
+    if(L.sfx && Sfx[L.sfx]){ Sfx[L.sfx](); if(L.sfx === 'gavel'){ setTimeout(()=>Sfx.gavel(), 230); } }
+    await typeText(L.t, speedOf(L.s));
+    if(tok !== G.tok) return false;
+    await waitTap();
+  }
+  if(tok !== G.tok) return false;
+  G.busy = false;
+  return true;
+}
+/* 행동 버튼 영역 채우기 */
+function setActions(nodes){
+  const a = $('#actions'); a.innerHTML = '';
+  nodes.forEach(n => a.appendChild(n));
+}
+/* 버튼 만들기 (대사 중엔 안 눌림) */
+function mkBtn(html, cls, fn, tag='button'){
+  const b = document.createElement(tag);
+  b.className = cls; b.innerHTML = html;
+  b.addEventListener('click', e => { e.stopPropagation(); if(G.busy || b.disabled) return; Sfx.click(); fn(b); });
+  return b;
+}
+function mkDiv(cls, children=[], html=''){
+  const d = document.createElement('div'); d.className = cls; if(html) d.innerHTML = html;
+  children.forEach(c => d.appendChild(c)); return d;
+}
+function setPhase(t){ $('#phase-label').textContent = t; }
+
+/* =====================================================================
+   ❤️ 하트 · 🧳 증거함 표시
+   ===================================================================== */
+function renderHearts(broke=false){
+  const h = $('#hearts'); let s = '';
+  for(let i=0;i<3;i++){
+    const on = i < G.hearts;
+    s += `<span class="${broke && i === G.hearts ? 'broke' : ''}">${on ? '❤️' : '🤍'}</span>`;
+  }
+  h.innerHTML = s;
+}
+function renderEvbar(newId){
+  const bar = $('#evbar'); bar.innerHTML = '<div class="lbl">🧳<br>증거함</div>';
+  for(let i=0;i<3;i++){
+    const id = G.ev[i], E = id && evd(id);
+    const slot = document.createElement('button');
+    slot.className = 'slot' + (E ? ' full' : '') + (E && id === newId ? ' new' : '');
+    slot.innerHTML = E ? `<span class="s-em">${E.emoji}</span><span class="s-nm">${E.name}</span>` : '?';
+    if(E) slot.addEventListener('click', e => { e.stopPropagation(); Sfx.click(); showEvidenceInfo(E); });
+    bar.appendChild(slot);
+  }
+}
+function showEvidenceInfo(E){
+  const c = openModal(`<h3>🧳 증거</h3><div class="get-em" style="animation:none">${E.emoji}</div><div class="get-name">${E.name}</div><p>${E.desc}</p><button class="btn primary">닫기</button>`);
+  c.querySelector('button').onclick = () => { Sfx.click(); closeModal(); };
+}
+
+/* =====================================================================
+   ① 타이틀 화면
+   ===================================================================== */
+function renderTitle(){
+  G.phase = 'title';
+  $('#title-judge').innerHTML = judgeHTML('normal') + '<div class="say">어서 오라냥!</div>';
+  $('#t-left').innerHTML = ART.kim('happy');
+  $('#t-right').innerHTML = ART.straw('angry');
+  const list = $('#case-list'); list.innerHTML = '';
+  let total = 0;
+  CASES.forEach((c, i) => {
+    const st = Store.stars(c.id); total += st;
+    const stars = st ? '★'.repeat(st) + `<span class="off">${'★'.repeat(3 - st)}</span>` : `<span class="off">★★★</span><span class="new">NEW</span>`;
+    const b = mkBtn(`<div class="ci-em">${c.emoji}</div><div class="ci-txt"><b>사건 ${i+1}</b>${c.title}</div><div class="ci-stars">${stars}</div>`,
+      'case-item', () => startCase(i));
+    list.appendChild(b);
+  });
+  const max = CASES.length * 3;
+  const cleared = CASES.filter(c => Store.stars(c.id) > 0).length;
+  $('#total-stars').innerHTML = cleared === CASES.length
+    ? (total === max ? `🏆 모든 사건 완벽 해결! 전설의 환경 변호사 ★${total}/${max}` : `🎉 모든 사건 해결! ★${total}/${max} · 별 3개에 도전해 봐!`)
+    : `⭐ 모은 별 ${total}/${max} · 해결한 사건 ${cleared}/${CASES.length}`;
+  showScreen('scr-title');
+}
+function goTitle(){
+  G.tok++; G.busy = false; D.waiter = null; clearInterval(D.timer); closeModal();
+  renderTitle();
+}
+
+/* =====================================================================
+   ② 사건 소개
+   ===================================================================== */
+async function startCase(i){
+  G.tok++; D.waiter = null; clearInterval(D.timer); closeModal();
+  G.ci = i; G.hearts = 3; G.ev = []; G.asked = {}; G.tIdx = 0; G.busy = false;
+  const c = C();
+  $('#case-name').textContent = `사건 ${i+1} · ${c.emoji} ${c.title}`;
+  $('#bg-emoji').textContent = c.bg || '';
+  renderHearts(); renderEvbar(); showScreen('scr-game');
+  G.phase = 'intro'; setPhase('📜 사건 소개');
+  const ok = await sayLines(c.intro, 'judge');
+  if(ok) goHub();
+}
+
+/* =====================================================================
+   ③ 조사 단계 — 용의자 카드 · 질문 · 증거 획득
+   ===================================================================== */
+function goHub(){
+  G.phase = 'hub'; G.busy = false; setPhase('🔎 조사 단계');
+  const n = G.ev.length;
+  showSpeaker('judge', n >= 3 ? 'wag' : 'normal');
+  typeText(n >= 3 ? '증거 3개가 다 모였다냥! “재판 개정!” 버튼을 누르라냥!' : `용의자를 눌러서 조사하라냥! (증거 ${n}/3)`, 30);
+  const cards = C().suspects.map(S => {
+    const cnt = S.questions.filter((q, qi) => G.asked[S.id + '-' + qi]).length;
+    const got = S.questions.some(q => q.evidence && G.ev.includes(q.evidence));
+    return mkBtn(`<div class="c-art">${artOf(S)}</div><div class="c-name">${S.name}</div><div class="c-tag">💬 ${cnt}/3</div>${got ? '<div class="c-chk">📎증거</div>' : ''}`,
+      'card', () => talkTo(S.id, true));
+  });
+  const trial = mkBtn(n >= 3 ? '⚖️ 재판 개정!' : `🔒 재판 개정! (증거 ${n}/3)`, 'btn red glow', () => startTrial());
+  trial.disabled = n < 3;
+  setActions([mkDiv('grid3', cards), trial]);
+}
+function talkTo(id, enter){
+  G.phase = 'talk'; G.busy = false;
+  const S = sus(id);
+  setPhase(`💬 ${S.name} 조사`);
+  if(enter){ showSpeaker(id, S.greet.f || 'normal'); typeText(S.greet.t, speedOf(id)); }
+  const btns = S.questions.map((q, qi) => {
+    const asked = G.asked[id + '-' + qi];
+    return mkBtn(`${asked ? '✔️' : '❓'} ${q.q}`, 'btn small qbtn' + (asked ? ' asked' : ''), () => ask(id, qi));
+  });
+  const done = G.ev.length >= 3;
+  btns.push(mkBtn(done ? '⚖️ 증거 완성! 법정으로 ▶' : '← 용의자 목록으로', 'btn small ' + (done ? 'red glow' : 'green'), () => goHub()));
+  setActions(btns);
+}
+async function ask(id, qi){
+  const tok = G.tok, S = sus(id), q = S.questions[qi];
+  G.asked[id + '-' + qi] = true;
+  const ok = await sayLines(q.lines, id);
+  if(!ok) return;
+  if(q.evidence && !G.ev.includes(q.evidence)){
+    await gainEvidence(q.evidence);
+    if(tok !== G.tok) return;
+  }
+  talkTo(id, false);
+}
+/* 증거 획득 연출 */
+function gainEvidence(id){
+  const E = evd(id);
+  G.ev.push(id); renderEvbar(id); Sfx.evidence(); G.busy = true;
+  return new Promise(res => {
+    const c = openModal(`<div class="get-rays"></div><h3 style="position:relative">✨ 증거 획득! ✨</h3><div class="get-em">${E.emoji}</div><div class="get-name">${E.name}</div><p>${E.desc}</p><button class="btn primary">🧳 증거함에 넣기</button>`);
+    c.querySelector('button').onclick = () => {
+      Sfx.click(); closeModal(); G.busy = false;
+      if(G.ev.length >= 3){ toast('🔔 증거 3개 완성! 재판을 열 수 있어요!'); Sfx.happy(); }
+      res();
+    };
+  });
+}
+
+/* =====================================================================
+   ④ 심문 단계 — 진술 넘기기 · 증거 제출
+   ===================================================================== */
+async function startTrial(){
+  const tok = G.tok; G.busy = true; setActions([]);
+  G.phase = 'trial';
+  Sfx.gavel(); setTimeout(()=>Sfx.gavel(), 250); setTimeout(()=>Sfx.gavel(), 500);
+  await bigFx('재판 개정!', 'blue');
+  if(tok !== G.tok) return;
+  setPhase('⚖️ 심문 단계');
+  const T = C().testimony;
+  const ok = await sayLines([...T.pre,
+    { s:'judge', t:'진술 중에 수상한 부분이 있으면 “증거 제출!”을 누르라냥! ◀ ▶ 로 진술을 넘겨 볼 수 있다냥.' }], 'judge');
+  if(!ok) return;
+  G.tIdx = 0; showTestimony();
+}
+function showTestimony(){
+  G.phase = 'trial'; G.busy = false;
+  const T = C().testimony, S = sus(T.witness), n = T.lines.length, line = T.lines[G.tIdx];
+  setPhase(`⚖️ 심문 · 진술 ${G.tIdx+1}/${n}`);
+  showSpeaker(T.witness, line.f || 'normal');
+  $('#bubble-name').textContent = `${S.emoji} ${S.name} · 진술 ${G.tIdx+1}/${n}`;
+  typeText(line.t, speedOf(T.witness));
+  const prev = mkBtn('◀', 'btn', () => moveTestimony(-1));
+  const next = mkBtn('▶', 'btn', () => moveTestimony(1));
+  const present = mkBtn('🔍 증거 제출!', 'btn red', () => openPicker());
+  const dots = mkDiv('dots', [], T.lines.map((_, i) => `<i class="${i === G.tIdx ? 'on' : ''}"></i>`).join(''));
+  setActions([mkDiv('tnav', [prev, present, next]), dots, mkDiv('hint-txt', [], '수상한 진술에서 증거를 제출하세요! (하트 ' + G.hearts + '개 남음)')]);
+}
+function moveTestimony(d){
+  const n = C().testimony.lines.length;
+  G.tIdx = (G.tIdx + d + n) % n;
+  showTestimony();
+}
+function openPicker(){
+  const list = G.ev.map(id => { const E = evd(id); return `<button class="btn small pick" data-id="${id}"><span class="p-em">${E.emoji}</span><span>${E.name}<small>${E.desc}</small></span></button>`; }).join('');
+  const c = openModal(`<h3>🔍 어떤 증거를 제출할까?</h3>${list}<button class="btn small green" data-id="">취소</button>`);
+  c.querySelectorAll('button').forEach(b => b.onclick = () => {
+    Sfx.click(); closeModal();
+    if(b.dataset.id) presentEvidence(b.dataset.id);
+  });
+}
+async function presentEvidence(id){
+  const T = C().testimony, line = T.lines[G.tIdx];
+  const answers = [].concat(line.answer || []);
+  if(answers.includes(id)){
+    // ✅ 정답: 화면 흔들림 + 큰 글자 + 증인 당황
+    const tok = G.tok; G.busy = true; setActions([]);
+    Sfx.objection(); shake();
+    showSpeaker(T.witness, 'panic');
+    await bigFx('증거 제출!');
+    if(tok !== G.tok) return;
+    const ok = await sayLines(T.objection, 'me');
+    if(ok) accusePhase();
+  }else{
+    // ❌ 오답: 하품 + 하트 감소
+    await wrongAnswer(T.hint, () => showTestimony());
+  }
+}
+/* 오답 처리 (심문·지목 공용) */
+async function wrongAnswer(hint, back){
+  const tok = G.tok; G.busy = true; setActions([]);
+  G.hearts = Math.max(0, G.hearts - 1);
+  renderHearts(true); Sfx.wrong();
+  const lines = [{ s:'judge', f:'yawn', t:pick(YAWNS) }];
+  if(G.hearts > 0 && G.hearts === 1 && hint) lines.push({ s:'judge', f:'normal', t:'마지막 하트다냥! 힌트를 주겠다냥… ' + hint });
+  const ok = await sayLines(lines, 'judge');
+  if(!ok || tok !== G.tok) return;
+  if(G.hearts <= 0) gameOver(); else back();
+}
+
+/* =====================================================================
+   ⑤ 범인 지목
+   ===================================================================== */
+function accusePhase(){
+  G.phase = 'accuse'; G.busy = false; setPhase('👉 범인 지목');
+  showSpeaker('judge', 'normal');
+  typeText('자, 이번 사건의 진짜 원인은 누구냥? 지목하라냥!', 30);
+  const cards = C().suspects.map(S => mkBtn(`<div class="c-art">${artOf(S, 'panic')}</div><div class="c-name">${S.name}</div><div class="c-tag">👉 지목!</div>`,
+    'card accuse', () => accuse(S.id)));
+  setActions([mkDiv('grid3', cards), mkDiv('hint-txt', [], `하트 ${G.hearts}개 남음 · 신중하게 고르세요!`)]);
+}
+async function accuse(id){
+  const tok = G.tok, c = C();
+  if(id === c.culprit){
+    G.busy = true; setActions([]);
+    Sfx.objection(); shake(); showSpeaker(id, 'panic');
+    await bigFx('바로 당신!');
+    if(tok !== G.tok) return;
+    const ok = await sayLines(c.twist, 'me');
+    if(ok) showVerdict();
+  }else{
+    const S = sus(id);
+    const ok = await sayLines([{ s:id, f:'angry', t:S.accuseWrong || '저, 저는 아니라고요!' }], id);
+    if(!ok) return;
+    await wrongAnswer('', () => accusePhase());
+  }
+}
+
+/* =====================================================================
+   ⑥ 판결 엔딩 · 공유
+   ===================================================================== */
+function showVerdict(){
+  G.phase = 'result';
+  const c = C(), stars = Math.max(1, Math.min(3, G.hearts));
+  // 최고 별점 저장
+  if(stars > Store.stars(c.id)){ Store.data.stars[c.id] = stars; Store.save(); }
+  $('#res-case').textContent = `사건 ${G.ci+1} · ${c.emoji} ${c.title}`;
+  $('#res-verdict').textContent = c.verdict;
+  $('#res-tip').textContent = c.tip;
+  $('#res-judge').innerHTML = judgeHTML('wag');
+  $('#res-rank').textContent = RANKS[stars];
+  $('#res-stars').innerHTML = [0,1,2].map(i => `<span class="star ${i < stars ? 'on' : ''}" style="animation-delay:${0.6 + i*0.35}s">★</span>`).join('');
+  const last = G.ci >= CASES.length - 1;
+  $('#btn-next').textContent = last ? '🏆 타이틀로' : '다음 사건 ▶';
+  showScreen('scr-result');
+  $('#scr-result').scrollTop = 0;
+  Sfx.gavel(); setTimeout(()=>Sfx.gavel(), 250); setTimeout(()=>Sfx.gavel(), 500);
+  setTimeout(()=>Sfx.win(), 700);
+  for(let i=0;i<stars;i++) setTimeout(()=>Sfx.star(i), 1500 + i*350);
+}
+function gameOver(){
+  G.phase = 'over';
+  $('#over-judge').innerHTML = judgeHTML('yawn');
+  showScreen('scr-over'); Sfx.lose();
+}
+/* 결과 공유: navigator.share → 안 되면 클립보드 복사 */
+async function shareResult(){
+  const c = C(), st = Math.max(1, Math.min(3, G.hearts));
+  const text = `🐱⚖️ 지구 법정 사건${G.ci+1} ${'★'.repeat(st)}${'☆'.repeat(3-st)} 클리어! 너도 범인을 찾아봐!`;
+  const url = location.href.split('#')[0];
+  if(navigator.share){
+    try{ await navigator.share({ title:'지구 법정: 범인은 누구냥?', text, url }); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  const full = text + '\n' + url;
+  if(await copyText(full)) toast('📋 복사 완료! 친구에게 붙여넣기 해 보세요!');
+  else toast('😿 복사에 실패했어요. 주소를 직접 공유해 주세요!');
+}
+async function copyText(s){
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(s); return true; } }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+
+/* =====================================================================
+   🚀 시작 · 이벤트 연결
+   ===================================================================== */
+function updateSoundBtn(){ $('#btn-sound').textContent = Sfx.on ? '🔊' : '🔇'; }
+function init(){
+  Store.load();
+  buildArtDefs();
+  Sfx.on = Store.data.sound;
+  updateSoundBtn();
+
+  // 첫 터치 때 오디오 시작 (브라우저 정책)
+  ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => Sfx.init(), { passive:true }));
+
+  $('#btn-sound').addEventListener('click', e => {
+    e.stopPropagation(); Sfx.on = !Sfx.on; Store.data.sound = Sfx.on; Store.save(); updateSoundBtn();
+    if(Sfx.on){ Sfx.init(); setTimeout(()=>Sfx.click(), 30); }
+  });
+
+  // 타이틀
+  $('#btn-start').addEventListener('click', () => {
+    Sfx.click();
+    const first = CASES.findIndex(c => Store.stars(c.id) === 0);
+    const go = () => startCase(first < 0 ? 0 : first);
+    // 처음 하는 사람에게는 게임 방법을 먼저 보여 줌
+    if(!Store.data.guide) openGuide(0, go); else go();
+  });
+  $('#btn-guide').addEventListener('click', () => { Sfx.click(); openGuide(0); });
+  // 게임 중 ❓: 지금 단계에 맞는 설명 페이지부터 보여 줌
+  $('#btn-help').addEventListener('click', e => {
+    e.stopPropagation();
+    if($('#modal').classList.contains('show')) return;   // 증거 획득 창 등이 열려 있으면 무시
+    Sfx.click();
+    const page = { trial:2, accuse:4 }[G.phase] ?? 1;
+    openGuide(page);
+  });
+  $('#title-judge').addEventListener('click', () => {   // 냥판사 쓰다듬기 (숨은 재미)
+    Sfx.meow();
+    $('#title-judge').innerHTML = judgeHTML('wag') + '<div class="say">냐앙~ 💛</div>';
+    clearTimeout(init._pet);
+    init._pet = setTimeout(() => { if(G.phase === 'title') $('#title-judge').innerHTML = judgeHTML('normal') + '<div class="say">어서 오라냥!</div>'; }, 1600);
+  });
+
+  // 법정
+  $('#dlg-zone').addEventListener('click', onDialogTap);
+  $('#btn-home').addEventListener('click', e => { e.stopPropagation(); Sfx.click(); goTitle(); });
+
+  // 결과 화면
+  $('#btn-share').addEventListener('click', () => { Sfx.click(); shareResult(); });
+  $('#btn-retry').addEventListener('click', () => { Sfx.click(); startCase(G.ci); });
+  $('#btn-next').addEventListener('click', () => { Sfx.click(); if(G.ci >= CASES.length - 1) goTitle(); else startCase(G.ci + 1); });
+  $('#btn-res-title').addEventListener('click', () => { Sfx.click(); goTitle(); });
+  $('#btn-over-retry').addEventListener('click', () => { Sfx.click(); startCase(G.ci); });
+  $('#btn-over-title').addEventListener('click', () => { Sfx.click(); goTitle(); });
+
+  // PC 키보드: 스페이스/엔터 = 다음, 좌우 화살표 = 진술 넘기기
+  document.addEventListener('keydown', e => {
+    if($('#modal').classList.contains('show')){ if(e.key === 'Escape') closeModal(); return; }
+    if(!$('#scr-game').classList.contains('active')) return;
+    if(e.key === ' ' || e.key === 'Enter'){ if(D.typing || D.waiter){ e.preventDefault(); onDialogTap(null); } }
+    if(G.phase === 'trial' && !G.busy){
+      if(e.key === 'ArrowLeft') moveTestimony(-1);
+      if(e.key === 'ArrowRight') moveTestimony(1);
+    }
+  });
+
+  renderTitle();
+}
+init();
+</script>
+</body>
+</html>
