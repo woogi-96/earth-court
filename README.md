@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" alt="지구 법정 시작 화면" width="320">
+</p>
+
 # 🐱⚖️ 지구 법정: 범인은 누구냥?
 
 환경 문제를 주제로 한 캐주얼 추리 재판 웹게임입니다. (2026 saaskr 게임 어워드 출품작)
